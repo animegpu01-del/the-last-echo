@@ -12,7 +12,7 @@ Everything you see and hear is generated in code: character sprites, environment
 
 Open `index.html` in any modern browser (Chrome, Edge, Firefox, Safari), or play the hosted version on GitHub Pages:
 
-<!-- PLAY_URL -->**GitHub Pages:** see the repository's Pages link (added after the first deploy).
+**https://animegpu01-del.github.io/the-last-echo/**
 
 Progress is saved automatically to your browser's local storage in three save slots.
 
