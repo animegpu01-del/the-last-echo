@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Echo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="The Last Echo — a hand-drawn 2D Metroidvania playable in your browser. Explore Solmere as a silver-haired echo-swordsman and wake the bells.">
+<meta property="og:title" content="The Last Echo">
+<meta property="og:description" content="A hand-drawn 2D Metroidvania playable in your browser — explore Solmere, wield a singing azure blade, wake the Silent Belfry.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"><canvas id="game" width="960" height="540" tabindex="0"></canvas></div>
+
+<!-- Mobile / touch controls -->
+<div id="touch" aria-hidden="true">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="tbtns">
+    <button class="tbtn" data-act="mend" id="tb-mend"><b>✚</b><span>Mend</span></button>
+    <button class="tbtn" data-act="spell" id="tb-spell"><b>✦</b><span>Pulse</span></button>
+    <button class="tbtn" data-act="dash" id="tb-dash"><b>»</b><span>Step</span></button>
+    <button class="tbtn big" data-act="jump" id="tb-jump"><b>▲</b><span>Jump</span></button>
+    <button class="tbtn big" data-act="attack" id="tb-attack"><b>⚔</b><span>Strike</span></button>
+  </div>
+</div>
+<button id="tpause" aria-label="Pause">❚❚</button>
+<div id="rotate"><div>⟳<br><small>Rotate your device for the full view</small></div></div>
+<div id="boot">Awakening the echo…</div>
+
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/maps_a.js"></script>
+<script src="js/maps_b.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/player.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/bosses_b.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/ui_screens.js"></script>
+<script src="js/game.js"></script>
+<script>
+  window.addEventListener('load', function () { TLE.Game.init(); });
+</script>
+</body>
+</html>

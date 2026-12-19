@@ -1,0 +1,13 @@
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*~
+
+# Temporary / local files
+*.log
+*.tmp
+node_modules/
+_test*.html
+_*_test.html

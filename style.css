@@ -1,0 +1,79 @@
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden; background: #03050a;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  color: #e9e2d0; user-select: none; -webkit-user-select: none; touch-action: none;
+  overscroll-behavior: none;
+}
+#stage { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 45%, #0b1020 0%, #03050a 70%); }
+#game {
+  position: absolute; display: block; background: #05070d; outline: none;
+  box-shadow: 0 0 90px rgba(0, 0, 0, .95), 0 0 0 1px rgba(255, 255, 255, .04);
+  touch-action: none;
+}
+#boot {
+  position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 12px;
+  letter-spacing: .35em; text-transform: uppercase; color: #7d8aa8; pointer-events: none;
+  transition: opacity .6s; opacity: 1;
+}
+#boot.hide { opacity: 0; }
+
+/* ---------------- Touch controls ---------------- */
+#touch { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+body.touch.play #touch { display: block; }
+#stick {
+  position: absolute; left: 22px; bottom: 22px; width: 138px; height: 138px; border-radius: 50%;
+  pointer-events: auto; touch-action: none;
+  background: radial-gradient(circle at 50% 50%, rgba(180, 210, 255, .10) 0%, rgba(120, 150, 210, .05) 60%, rgba(100, 130, 190, .02) 100%);
+  border: 2px solid rgba(190, 215, 255, .22);
+  box-shadow: inset 0 0 22px rgba(120, 170, 255, .12), 0 4px 18px rgba(0, 0, 0, .35);
+}
+#stick::before, #stick::after {
+  content: ""; position: absolute; background: rgba(200, 220, 255, .18);
+}
+#stick::before { left: 50%; top: 18px; bottom: 18px; width: 1px; }
+#stick::after { top: 50%; left: 18px; right: 18px; height: 1px; }
+#knob {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 240, 210, .75), rgba(200, 160, 90, .45) 55%, rgba(90, 70, 40, .5));
+  border: 1.5px solid rgba(255, 236, 200, .55); box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
+  pointer-events: none;
+}
+#tbtns { position: absolute; right: 0; bottom: 0; width: 300px; height: 220px; pointer-events: none; }
+.tbtn {
+  position: absolute; pointer-events: auto; touch-action: none; appearance: none; border: none;
+  width: 58px; height: 58px; border-radius: 50%; color: #f4ead2; font-family: inherit;
+  background: radial-gradient(circle at 38% 30%, rgba(120, 150, 200, .42), rgba(30, 42, 72, .55) 70%);
+  border: 1.5px solid rgba(200, 220, 255, .30);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .45), inset 0 0 12px rgba(150, 190, 255, .12);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  transition: transform .06s, background .1s; opacity: .88;
+}
+.tbtn b { font-size: 19px; font-weight: 400; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.tbtn span { font-size: 8px; letter-spacing: .14em; text-transform: uppercase; margin-top: 3px; opacity: .78; }
+.tbtn.on { transform: scale(.92); background: radial-gradient(circle at 38% 30%, rgba(255, 214, 130, .65), rgba(160, 100, 40, .6) 70%); }
+.tbtn.big { width: 78px; height: 78px; }
+.tbtn.big b { font-size: 24px; }
+.tbtn.dim { opacity: .32; }
+#tb-attack { right: 18px; bottom: 22px; width: 86px; height: 86px; background: radial-gradient(circle at 38% 30%, rgba(255, 190, 110, .45), rgba(96, 52, 30, .58) 72%); border-color: rgba(255, 214, 160, .42); }
+#tb-jump { right: 120px; bottom: 26px; width: 74px; height: 74px; background: radial-gradient(circle at 38% 30%, rgba(120, 220, 200, .38), rgba(24, 70, 74, .58) 72%); border-color: rgba(170, 240, 230, .38); }
+#tb-dash { right: 30px; bottom: 124px; width: 62px; height: 62px; }
+#tb-spell { right: 114px; bottom: 118px; width: 58px; height: 58px; }
+#tb-mend { right: 192px; bottom: 54px; width: 56px; height: 56px; }
+
+#tpause {
+  display: none; position: fixed; top: 12px; right: 12px; z-index: 22; width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid rgba(210, 225, 255, .3); background: rgba(12, 18, 34, .55); color: #e8e0cc;
+  font-size: 12px; letter-spacing: .1em; font-family: inherit; touch-action: none;
+}
+body.touch.play #tpause { display: block; }
+
+#rotate { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(4, 6, 12, .92); align-items: center; justify-content: center; text-align: center; font-size: 46px; color: #e9d9b0; }
+#rotate small { font-size: 14px; letter-spacing: .25em; text-transform: uppercase; color: #9fb0cc; }
+@media (orientation: portrait) and (pointer: coarse) { body.touch #rotate { display: flex; } }
+
+@media (max-height: 420px) {
+  #stick { width: 112px; height: 112px; left: 16px; bottom: 14px; }
+  #knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+  .tbtn { transform: scale(.86); transform-origin: bottom right; }
+}
