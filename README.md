@@ -41,7 +41,7 @@ Gamepads are not required; save slots, settings and control reference are availa
 - **Abilities that open the world** — Echo Step (dash through veils), Bellbreaker (charged heavy strike that shatters cracked walls), Echo Pulse (piercing projectile) and Tidecall (mid-air jump).
 - **Four bosses** — Gloamroot, the Bellwright, Morrow of the Tarn and Vareth, the Unsung, each with distinct patterns and a second wind.
 - **Charms and relics** — equip two charms at a time (Ember, Hearth, Moss, Thistle, Wayfarer) and recover relics to raise your vitality.
-- **Playable hero with a full animation set** — idle, walk, run, jump/fall, light and heavy sword strikes in three directions, dash, Echo Pulse cast, hurt recoil and defeat, all drawn procedurally with a flowing crimson scarf and a singing azure blade.
+- **Playable hero with a full animation set** — a white-haired wanderer with glowing red eyes, a shadow-black face, dark leather armor and a long black cloak lined with crimson, drawn procedurally with idle, walk, run, jump (rise / apex / fall), light and heavy sword slashes in three directions with great crimson crescents, the falling down-slash, Echo Step dash with red speed streaks, Echo Pulse cast, hurt flinch and a kneel-and-collapse defeat.
 - **Zero dependencies** — plain HTML, CSS and classic JavaScript files. Open `index.html` straight from disk or serve it from any static host.
 
 ## Project layout

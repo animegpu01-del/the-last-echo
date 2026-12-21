@@ -19,7 +19,7 @@
       this.mendHold = 0; this.mendTime = 0.55; this.mendCost = 33;
       this.coyote = 0; this.jumpBuf = 0; this.airJumps = 0; this.jumpHeld = false; this.dropT = 0; this.waveCd = 0;
       this.inWater = false; this.prevOnGround = true; this.wasJumpCut = false; this.pogoCd = 0; this.castT = 0;
-      this.scarf = []; for (let i = 0; i < 11; i++) this.scarf.push({ x: this.x - 6 - i * 3, y: this.y - 29 });
+      this.scarf = []; for (let i = 0; i < 8; i++) this.scarf.push({ x: this.x - 4.4 - i * 2.6, y: this.y - 21 });
       this.hpShown = 0; this.stepT = 0; this.spawnT = 0.6;
     }
 
@@ -51,7 +51,7 @@
       const dir = srcX === undefined || srcX === null ? -this.facing : (this.x >= srcX ? 1 : -1);
       this.vx = dir * 250; this.vy = -280; this.onGround = false;
       game.cam.addShake(7, 0.3); game.hitStop = 0.05;
-      game.particles.burst(this.x, this.y - 18, 12, { color: ['#ff8a8a', '#ffd36e', '#ffffff'], spMin: 60, spMax: 240, lifeMin: 0.2, lifeMax: 0.5, sizeMin: 2, sizeMax: 4, type: 'spark' });
+      game.particles.burst(this.x, this.y - 18, 12, { color: ['#ff6a5c', '#c11222', '#ffffff', '#ffd0c2'], spMin: 60, spMax: 240, lifeMin: 0.2, lifeMax: 0.5, sizeMin: 2, sizeMax: 4, type: 'spark' });
       if (TLE.settings.flash !== false) game.flash = Math.max(game.flash || 0, 0.28);
       if (S.hp <= 0) { S.hp = 0; this.die(game); }
       else TLE.Audio.sfx('hurt');
@@ -64,7 +64,7 @@
       if (this.dead) return;
       this.dead = true; this.deadT = 0; this.charging = false; this.attackT = 0; this.mendHold = 0;
       TLE.Audio.sfx('death'); game.cam.addShake(10, 0.5);
-      game.particles.burst(this.x, this.y - 18, 26, { color: ['#ff6b6b', '#ffd36e', '#ffffff', '#8fe6ff'], spMin: 30, spMax: 260, lifeMin: 0.4, lifeMax: 1.1, sizeMin: 2, sizeMax: 5, type: 'dot', add: true, grav: 120 });
+      game.particles.burst(this.x, this.y - 18, 26, { color: ['#ff5a4d', '#c11222', '#ffffff', '#f5f7ff'], spMin: 30, spMax: 260, lifeMin: 0.4, lifeMax: 1.1, sizeMin: 2, sizeMax: 5, type: 'dot', add: true, grav: 120 });
       if (game.onPlayerDeath) game.onPlayerDeath();
     }
     revive(game) {
@@ -84,7 +84,7 @@
       this.attackInfo = { kind, dir, dmg, heavy };
       if (heavy) { TLE.Audio.sfx('heavy'); game.cam.addShake(6, 0.25); }
       else TLE.Audio.sfx('slash', { vol: this.attackAlt ? 0.9 : 1 });
-      if (heavy) game.particles.burst(this.x + this.facing * 26, this.y - 20, 10, { color: ['#ffd27a', '#ff9a3c', '#fff3d0'], spMin: 60, spMax: 260, lifeMin: 0.15, lifeMax: 0.4, type: 'spark', sizeMin: 2, sizeMax: 4 });
+      if (heavy) game.particles.burst(this.x + this.facing * 26, this.y - 20, 10, { color: ['#ff7a5c', '#ff5a4d', '#ffffff'], spMin: 60, spMax: 260, lifeMin: 0.15, lifeMax: 0.4, type: 'spark', sizeMin: 2, sizeMax: 4 });
     }
 
     attackBox() {
@@ -113,10 +113,10 @@
       S.echo -= WAVE_COST; this.waveCd = 0.42; this.castT = 0.34;
       const d = this.facing, edge = (S.upgrades && S.upgrades.edge) || 0;
       const dmg = (15 + edge * 3) * this.damageMult(S);
-      game.spawnProjectile({ kind: 'wave', x: this.x + d * 22, y: this.y, vx: d * 560, dir: d, w: 34, h: 40, life: 0.8, dmg, color: '#8fe6ff', pierce: true, fromPlayer: true, hitSet: new Set(), rot: 0, r: 12 });
+      game.spawnProjectile({ kind: 'wave', x: this.x + d * 22, y: this.y, vx: d * 560, dir: d, w: 34, h: 40, life: 0.8, dmg, color: '#ff5a4d', pierce: true, fromPlayer: true, hitSet: new Set(), rot: 0, r: 12 });
       TLE.Audio.sfx('spell'); game.cam.addShake(3, 0.18);
-      game.particles.ring(this.x + d * 20, this.y - 16, 34, '#8fe6ff', { life: 0.3, lw: 3 });
-      game.particles.burst(this.x + d * 22, this.y - 18, 10, { color: ['#8fe6ff', '#ffffff', '#5aa8ff'], spMin: 60, spMax: 230, ang: d > 0 ? 0 : Math.PI, spread: 1.2, lifeMin: 0.2, lifeMax: 0.45, type: 'spark', sizeMin: 2, sizeMax: 3.5 });
+      game.particles.ring(this.x + d * 20, this.y - 16, 34, '#ff5a4d', { life: 0.3, lw: 3 });
+      game.particles.burst(this.x + d * 22, this.y - 18, 10, { color: ['#ff8a70', '#ffffff', '#c11222'], spMin: 60, spMax: 230, ang: d > 0 ? 0 : Math.PI, spread: 1.2, lifeMin: 0.2, lifeMax: 0.45, type: 'spark', sizeMin: 2, sizeMax: 3.5 });
       return true;
     }
 
@@ -156,8 +156,8 @@
         this.dashT = DASH_DUR; this.dashCd = this.dashCdMax || DASH_CD; this.dashHit = new Set();
         this.iframes = Math.max(this.iframes, 0.24); this.charging = false; this.chargeT = 0; this.mendHold = 0; this.attackT = 0; this.attackActive = false;
         this.vy = 0; TLE.Audio.sfx('dash');
-        game.particles.burst(this.x, this.y - 18, 12, { color: ['#8fe6ff', '#ffffff', '#ffd36e'], spMin: 60, spMax: 220, ang: this.dashDir > 0 ? Math.PI : 0, spread: 1.0, lifeMin: 0.2, lifeMax: 0.45, type: 'spark', sizeMin: 2, sizeMax: 4 });
-        game.particles.ring(this.x, this.y - 18, 26, '#8fe6ff', { life: 0.25, lw: 2.5, alpha: 0.7 });
+        game.particles.burst(this.x, this.y - 18, 12, { color: ['#ff5a4d', '#ffffff', '#c11222'], spMin: 60, spMax: 220, ang: this.dashDir > 0 ? Math.PI : 0, spread: 1.0, lifeMin: 0.2, lifeMax: 0.45, type: 'spark', sizeMin: 2, sizeMax: 4 });
+        game.particles.ring(this.x, this.y - 18, 26, '#ff3b46', { life: 0.25, lw: 2.5, alpha: 0.7 });
         if (this.hasWayfarer) game.dashStrike(this);
       }
 
@@ -294,23 +294,23 @@
     }
 
     updateScarf(dt, limp) {
-      const sc = this.scarf, spd = Math.abs(this.vx), floorY = this.y - 1.4;
+      const sc = this.scarf, spd = Math.abs(this.vx), floorY = this.y - 1.5;
       let anchorX, anchorY;
-      if (limp) { // collapsed: the nape sinks to the ground so the ribbon lies limp beside the body
+      if (limp) { // collapsed: the cloak tail slips down from the shoulder and lies limp on the floor
         const s = U.clamp(this.deadT / 0.3, 0, 1), sm = s * s * (3 - 2 * s);
-        anchorX = this.x + this.facing * (-5.2 + 13.5 * sm); anchorY = this.y - (29.2 - 20.6 * sm);
+        anchorX = this.x + this.facing * (-4.4 + 6.0 * sm); anchorY = this.y - (21 - 15.4 * sm);
       } else {
-        anchorX = this.x - this.facing * (5.2 + Math.sin(this.t * 2.2) * 0.6); anchorY = this.y - 29.2 + Math.sin(this.t * 2.3) * 0.8;
+        anchorX = this.x - this.facing * (4.4 + Math.sin(this.t * 2.2) * 0.5); anchorY = this.y - 21 + Math.sin(this.t * 2.3) * 0.6;
       }
       sc[0].x = anchorX; sc[0].y = anchorY;
-      const seg = 3.6, wind = -this.facing * (limp ? 0.7 : (1.2 + Math.min(6, spd * 0.022)));
-      const k = 1 - Math.exp(-(limp ? 8 : 20) * dt);
+      const seg = 2.6, wind = -this.facing * (limp ? 0.7 : (1.2 + Math.min(6, spd * 0.022)));
+      const k = 1 - Math.exp(-(limp ? 8 : 22) * dt);
       for (let i = 1; i < sc.length; i++) {
         const p = sc[i], prev = sc[i - 1];
         const wob = Math.sin(this.t * 5.2 - i * 0.9) * 0.55 + Math.sin(this.t * 2.7 - i * 0.4) * 0.4;
-        const wx = wind * (0.32 + i * 0.02) + Math.sin(this.t * 3 - i * 0.7) * 0.35;
+        const wx = wind * (1.0 + i * 0.05) + Math.sin(this.t * 3 - i * 0.7) * 0.3;
         let tx = prev.x + wx;
-        let ty = prev.y + (limp ? 2.4 : (this.dashT > 0 ? -0.15 : 0.42)) + wob * 0.22 + (this.vy < -100 ? 0.9 : this.vy > 200 ? -0.3 : 0);
+        let ty = prev.y + (limp ? 1.3 : (this.dashT > 0 ? -0.3 : 0.55)) + wob * 0.2 + (this.vy < -100 ? 0.8 : this.vy > 200 ? -0.3 : 0);
         // keep segment length
         let dx = tx - prev.x, dy = ty - prev.y, d = Math.hypot(dx, dy) || 1;
         tx = prev.x + (dx / d) * seg; ty = prev.y + (dy / d) * seg;
@@ -333,13 +333,13 @@
         if (a <= 0.01) continue;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
         const gr = ctx.createRadialGradient(g.x, g.y - 20, 2, g.x, g.y - 20, 36);
-        gr.addColorStop(0, 'rgba(120,200,255,.85)'); gr.addColorStop(0.5, 'rgba(60,140,255,.35)'); gr.addColorStop(1, 'rgba(60,140,255,0)');
+        gr.addColorStop(0, 'rgba(255,90,80,.8)'); gr.addColorStop(0.5, 'rgba(180,20,35,.35)'); gr.addColorStop(1, 'rgba(120,8,20,0)');
         ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(g.x, g.y - 20, 32, 25, 0, 0, Math.PI * 2); ctx.fill();
-        // stretched blue-white afterimage of the lunging swordsman
+        // stretched crimson afterimage of the dashing swordsman
         const fd = g.facing || 1;
-        ctx.fillStyle = 'rgba(200,240,255,.55)'; ctx.beginPath(); ctx.ellipse(g.x - fd * 3, g.y - 23, 15, 12, fd * 0.45, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(143,230,255,.5)'; ctx.beginPath(); ctx.ellipse(g.x - fd * 14, g.y - 19, 22, 4.2, fd * 0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(g.x - fd * 46 - 14, g.y - 24, 26, 1.8); ctx.fillRect(g.x - fd * 34 - 10, g.y - 13, 20, 1.5);
+        ctx.fillStyle = 'rgba(255,170,150,.5)'; ctx.beginPath(); ctx.ellipse(g.x - fd * 2, g.y - 26.5, 11.5, 10.2, fd * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(220,40,55,.5)'; ctx.beginPath(); ctx.ellipse(g.x - fd * 11, g.y - 14, 17, 4.4, fd * 0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,210,200,.75)'; ctx.fillRect(g.x - fd * 46 - 14, g.y - 26, 28, 1.9); ctx.fillRect(g.x - fd * 34 - 10, g.y - 15, 22, 1.6);
         ctx.restore();
       }
       // spawn glow

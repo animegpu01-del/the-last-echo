@@ -84,7 +84,7 @@
       if (!this.player) { this.spawnPoint = sp; this.player = new TLE.Player(this); }
       const p = this.player;
       p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.onGround = true; p.onPlat = false; p.hurtT = 0; p.attackT = 0; p.attackActive = false; p.charging = false; p.chargeT = 0; p.mendHold = 0; p.dashT = 0; p.dashCd = 0; p.ghosts = []; p.spawnT = 0.6; p.waveCd = 0; p.inWater = false; p.jumpHeld = false; p.airJumps = 0; p.attackBuffer = 0;
-      for (let i = 0; i < p.scarf.length; i++) { p.scarf[i].x = sp.x - p.facing * 6 - i * 3; p.scarf[i].y = sp.y - 28; }
+      for (let i = 0; i < p.scarf.length; i++) { p.scarf[i].x = sp.x - p.facing * 4.4 - i * 2.6; p.scarf[i].y = sp.y - 21; }
       if (opts.revive || p.dead) p.revive(this);
       p.iframes = Math.max(p.iframes, 0.7); p.hpShown = S.hp;
       this.particles.list.length = 0; this.projectiles = [];
@@ -141,8 +141,8 @@
       const S = this.save, out = [];
       for (const id of ['ember', 'hearth']) { const ch = TLE.CHARMS[id]; out.push({ key: id, kind: 'charm', id, name: ch.name, desc: ch.desc, price: id === 'ember' ? 100 : 130, color: ch.color, owned: S.charms.indexOf(id) >= 0 }); }
       const lvl = S.upgrades.edge || 0, prices = [70, 130, 200];
-      if (lvl < 3) out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge ' + (lvl + 1), desc: 'Temper the azure blade: +4 strike damage (' + (10 + lvl * 4) + ' → ' + (14 + lvl * 4) + ').', price: prices[lvl], color: '#8fe6ff', level: lvl });
-      else out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge', desc: 'The azure blade hums at its keenest.', price: 0, color: '#8fe6ff', maxed: true });
+      if (lvl < 3) out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge ' + (lvl + 1), desc: 'Temper the silver blade: +4 strike damage (' + (10 + lvl * 4) + ' → ' + (14 + lvl * 4) + ').', price: prices[lvl], color: '#ff7a5c', level: lvl });
+      else out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge', desc: 'The silver blade hums at its keenest.', price: 0, color: '#ff7a5c', maxed: true });
       return out;
     },
     buyShopItem(it) {
