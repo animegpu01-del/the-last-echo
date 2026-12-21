@@ -206,7 +206,7 @@
       [516, 'Brann', 26, '#ffb480', '700', 34], [542, 'bell-smith of the Cinderworks', 14, DIM, 'italic', 58],
       [600, 'Sable', 26, '#a8e8ff', '700', 34], [626, 'scribe of Mirror Tarn', 14, DIM, 'italic', 62],
       [700, '—  T H E   U N S U N G  —', 15, '#d6b0ff', '700', 48],
-      [748, 'Forgotten Guardian  ·  Gloamroot  ·  The Bellwright  ·  Morrow  ·  The Black Knight', 18, '#e6dcf0', '600', 64],
+      [748, 'The Corrupted Guardian  ·  Gloamroot  ·  The Bellwright  ·  Morrow  ·  The Black Knight', 18, '#e6dcf0', '600', 64],
       [850, 'World, story, characters, art, sound & music', 15, DIM, 'italic', 30], [876, 'created originally for this adventure', 15, DIM, 'italic', 64],
       [956, 'Every bell, blade and glimmer drawn in code.', 15, DIM, 'italic', 30], [982, 'Every note synthesized as you play.', 15, DIM, 'italic', 70],
       [1080, 'Thank you for listening to the echo.', 24, '#fff1c9', 'italic', 40], [1124, '✦', 22, GOLD, '700', 60],

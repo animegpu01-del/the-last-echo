@@ -115,6 +115,70 @@
       ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + w, -10); ctx.lineTo(x + w - 150, 540); ctx.lineTo(x - 150, 540); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
+    // ---- kingdom flourishes (parallax screen-space dressing; layouts unchanged) ----
+    ctx.save();
+    if (zoneId === 'vault') {
+      // glowing rune circles drifting on the far wall
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) {
+        const rx = U.wrap(i * 300 - cam.x * 0.22 + 120, 1080) - 60, ry = 150 + (i % 2) * 130 + Math.sin(t * 0.4 + i * 2) * 6;
+        const a = 0.16 + 0.1 * Math.sin(t * 1.6 + i * 1.7);
+        ctx.strokeStyle = U.hexA('#8fe6ff', a); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(rx, ry, 26 + (i % 3) * 6, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.arc(rx, ry, 17, 0, TAU); ctx.stroke();
+        for (let k = 0; k < 6; k++) { const aa = k * TAU / 6 + t * 0.2 + i; ctx.beginPath(); ctx.moveTo(rx + Math.cos(aa) * 17, ry + Math.sin(aa) * 17); ctx.lineTo(rx + Math.cos(aa) * 26, ry + Math.sin(aa) * 26); ctx.stroke(); }
+      }
+    } else if (zoneId === 'grove') {
+      // falling leaves + drifting spores
+      for (let i = 0; i < 20; i++) {
+        const yy = ((i * 67 + t * (26 + (i % 4) * 7)) % 560) - 10;
+        const xx = (i * 149 + Math.sin(t * 1.4 + i * 2.2) * 26 + t * 9) % 1000 - 20;
+        ctx.globalAlpha = 0.5; ctx.fillStyle = i % 3 ? '#7dff9a' : '#d8ffb0';
+        ctx.save(); ctx.translate(xx, yy); ctx.rotate(t * 2 + i); ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 2.1, 0, 0, TAU); ctx.fill(); ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    } else if (zoneId === 'tarn') {
+      // waterfall streaks + rising bubble sparkle
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 5; i++) {
+        const wx = U.wrap(i * 230 - cam.x * 0.3 + 60, 1050) - 45;
+        const grd = ctx.createLinearGradient(0, 0, 0, 540);
+        grd.addColorStop(0, 'rgba(150,220,255,0)'); grd.addColorStop(0.3, `rgba(150,220,255,${0.10 + 0.04 * Math.sin(t * 2 + i)})`); grd.addColorStop(1, 'rgba(150,220,255,0.12)');
+        ctx.fillStyle = grd; ctx.fillRect(wx, 0, 15 + (i % 3) * 6, 540);
+        ctx.fillStyle = 'rgba(220,248,255,.5)';
+        for (let k = 0; k < 3; k++) { const yy = (t * 160 + i * 90 + k * 170) % 540; ctx.beginPath(); ctx.arc(wx + 8 + Math.sin(t * 3 + k + i) * 3, yy, 1.6, 0, TAU); ctx.fill(); }
+      }
+    } else if (zoneId === 'forge') {
+      // heat glow breathing from below + rising embers
+      const hg = ctx.createLinearGradient(0, 380, 0, 540);
+      hg.addColorStop(0, 'rgba(255,110,40,0)'); hg.addColorStop(1, `rgba(255,110,40,${0.14 + 0.05 * Math.sin(t * 1.7)})`);
+      ctx.fillStyle = hg; ctx.fillRect(0, 380, 960, 160);
+      for (let i = 0; i < 16; i++) {
+        const yy = 540 - ((t * (34 + (i % 5) * 9) + i * 83) % 300);
+        const xx = (i * 173 + Math.sin(t * 2 + i * 3) * 14) % 980 - 10;
+        ctx.globalAlpha = 0.5 * (yy / 540); ctx.fillStyle = i % 2 ? '#ffb347' : '#ff7a30';
+        ctx.beginPath(); ctx.arc(xx, yy, 1.5 + (i % 3) * 0.6, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (zoneId === 'belfry') {
+      // black crystal clusters + violet motes
+      ctx.fillStyle = 'rgba(16,10,30,.85)';
+      for (let i = 0; i < 6; i++) {
+        const bx = U.wrap(i * 210 - cam.x * 0.38 + 40, 1120) - 80;
+        const bh = 60 + (i % 3) * 34;
+        ctx.beginPath(); ctx.moveTo(bx, 540); ctx.lineTo(bx + 12, 540 - bh); ctx.lineTo(bx + 26, 540 - bh * 0.4); ctx.lineTo(bx + 38, 540); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = `rgba(181,140,255,${0.25 + 0.15 * Math.sin(t * 2 + i * 2)})`; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(bx + 12, 540 - bh); ctx.lineTo(bx + 18, 540 - bh * 0.45); ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 12; i++) {
+        const xx = (i * 211 + t * 7) % 980 - 10, yy = 140 + (i * 71) % 330 + Math.sin(t * 1.2 + i * 2) * 8;
+        ctx.globalAlpha = 0.3 + 0.2 * Math.sin(t * 2.4 + i * 3); ctx.fillStyle = '#c09cff';
+        ctx.beginPath(); ctx.arc(xx, yy, 1.6, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
   };
 
   A.drawForeground = function (ctx, zoneId, cam, t, dark) {

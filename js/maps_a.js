@@ -65,6 +65,7 @@
       grid: b.done(),
       objects: [
         { t: 'npc', id: 'tamsin', x: 24.5, y: 13 },
+        { t: 'npc', id: 'elder', x: 22.6, y: 13 },
         { t: 'tablet', id: 't_hub', x: 9.5, y: 14, title: 'The Lamplighter’s Vow', lines: ['“We could not save the song, so we kept a single lamp burning. Rest here, traveler. Let the bell hold your place in the world.”'] },
       ],
       exits: [
@@ -127,6 +128,7 @@
       grid: b.done(),
       objects: [
         { t: 'tablet', id: 't_grove', x: 7.5, y: 16, title: 'Grove-Watcher’s Note', lines: ['“The caps glow brightest where the old songs pooled. Step softly. Even the moss remembers footsteps.”'] },
+        { t: 'npc', id: 'elder', x: 11.5, y: 16 },
       ],
       exits: [
         { x: 1.2, y: 13.8, w: 1.7, h: 2.2, to: 'hub', spawn: 'b' },

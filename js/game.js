@@ -98,7 +98,7 @@
       this.particles.list.length = 0; this.projectiles = [];
       // enemies
       this.enemies = [];
-      room.enemies.forEach((e, idx) => { if (S.flags['dead:' + roomId + ':' + idx]) return; const en = TLE.createEnemy(e.kind, e.x, e.y); en.idx = idx; this.enemies.push(en); });
+      room.enemies.forEach((e, idx) => { if (S.flags['dead:' + roomId + ':' + idx]) return; const en = TLE.createEnemy(e.kind, e.x, e.y); en.idx = idx; en.zone = room.zone; this.enemies.push(en); });
       // lumens
       this.lumens = [];
       room.lumens.forEach((l, i) => { if (!S.flags['lumen:' + roomId + ':' + i]) this.lumens.push({ x: l.x, y: l.y, kind: 'lumen', idx: i, seed: i * 1.3, collected: false }); });
@@ -111,8 +111,12 @@
           if (o.kind === 'relic' && (!id || id === 'auto')) { const cand = TLE.RELICS.find((r) => r.room === roomId && S.relics.indexOf(r.id) < 0) || TLE.RELICS.find((r) => S.relics.indexOf(r.id) < 0); id = cand ? cand.id : 'relic_grove'; }
           if (S.flags['pick:' + id]) continue; if (o.kind === 'relic' && S.relics.indexOf(id) >= 0) continue;
           this.pickups.push({ kind: o.kind, id, x: o.x * 32, y: o.y * 32, seed: o.x * 1.7 + o.y, collected: false });
-        } else if (o.t === 'npc') this.npcs.push({ id: o.id, t: 'npc', x: o.x * 32, y: o.y * 32, seed: (o.x + o.y) * 0.7, facing: 1, marker: '…' });
+        } else if (o.t === 'npc') this.npcs.push({ id: o.id, t: 'npc', x: o.x * 32, y: o.y * 32, seed: (o.x + o.y) * 0.7, facing: 1, marker: '…', zone: room.zone, anim: 'idle', animStart: 0 });
         else if (o.t === 'tablet') this.tablets.push({ id: o.id, t: 'tablet', x: o.x * 32, y: o.y * 32, title: o.title, lines: o.lines, seed: o.x });
+      }
+      // The Wise Elder arrives through a portal the first time each room is entered.
+      for (const n of this.npcs) {
+        if (n.id === 'elder' && !S.flags['elder_seen_' + roomId]) { S.flags['elder_seen_' + roomId] = 1; n.anim = 'portal'; n.animStart = this.t; }
       }
       this.rewardPickup(room);
       // boss
@@ -169,11 +173,55 @@
     npcMarker(n) {
       const S = this.save, f = S.flags;
       if (n.id === 'lirra') { const ks = S.keepsakes || [], ready = ['keep_lirra', 'keep_brann', 'keep_sable'].every((k) => ks.indexOf(k) >= 0); return (ready && !f.quest_done) ? '!' : '…'; }
+      if (n.id === 'elder') return f['elder_' + (n.zone || 'vault') + '_met'] ? '…' : '!';
       return '…';
     },
     npcTalk(n) {
       const S = this.save, f = S.flags, ui = this.ui, id = n.id, ab = S.abilities;
-      if (id === 'tamsin') {
+      if (id === 'elder') {
+        // ONE sage in five regional forms (appearance follows the room's kingdom).
+        const zone = n.zone || this.room.zone;
+        const key = 'elder_' + zone;
+        const first = !f[key + '_met'];
+        const LINES = {
+          vault: ['Ah… Arden’s child. The orange cloth still burns true in the dark, does it not?', 'I keep the first lamp of the Forgotten Sanctuary. Elyndra is gone — but its roads remain. Walk them, and remember.'],
+          grove: ['The Whispering Forest remembers every name it has ever shaded. Yours it whispers gently, little guardian.', 'What sleeps under the roots is old grief, not evil. Rest it — the trees will thank you in leaves.'],
+          tarn: ['Mind the pools, child. The Drowned Kingdom drowned remembering — every reflection down there is a memory asking to be kept.', 'Something beneath Morrow’s court still holds Arden’s last note. Dive gently.'],
+          forge: ['Hot work, cold ashes. Brann keeps the forge-fires as altars now — fire is a kind of memory too.', 'The Black Knight was forged in grief, child. Grief is a harder metal than iron.'],
+          belfry: ['Do not pity him, child. Answer him. The Black Knight was Arden’s brother-in-arms before he was his killer.', 'When his bell finally rings whole — play softly. Even broken things deserve an ending in tune.'],
+        };
+        const AGAIN = {
+          vault: 'The sanctuary routes still hum eastward, child. Follow the lamps.',
+          grove: 'Listen for the roots’ dreaming — it guides you to the clearing.',
+          tarn: 'The tide goes out and the memory stays. So it is with you.',
+          forge: 'Keep your coals alive, little guardian. Fire remembers.',
+          belfry: 'One stair at a time. The Citadel is listening for your step.',
+        };
+        let lines, anim;
+        if (first) {
+          f[key + '_met'] = 1;
+          lines = LINES[zone] || LINES.vault;
+          anim = zone === 'tarn' ? 'cast' : 'point';
+          if (!f[key + '_gift']) {
+            f[key + '_gift'] = 1;
+            S.echo = Math.min(S.maxEcho, S.echo + 30);
+          }
+        } else if (S.hp <= 2) {
+          anim = 'sad';
+          lines = ['Oh, child… sit with me a moment. Wounds are only memories the body keeps too loudly.', 'Rest at the nearest Lull Bell, mend if you must — I will keep the lamp between us.'];
+        } else {
+          anim = 'think';
+          f[key + '_n'] = (f[key + '_n'] || 0) + 1;
+          lines = [AGAIN[zone] || AGAIN.vault];
+          if (f[key + '_n'] >= 3) lines.push('Arden asked me, long ago, to watch for a child with an orange cloth. I have kept watching. Go well.');
+        }
+        n.anim = anim; n.animStart = this.t;
+        ui.say('Wise Elder', lines, () => {
+          n.anim = first ? 'gift' : 'wave'; n.animStart = this.t;
+          if (first) { TLE.Audio.sfx('secret', { vol: 0.5 }); this.particles.ring(n.x, n.y - 34, 60, '#ffe3a1', { life: 0.7, lw: 3 }); ui.toast('The Elder’s blessing: +30 Echo', '#ffe3a1'); }
+          this.saveGame();
+        });
+      } else if (id === 'tamsin') {
         let lines;
         if (!f.met_tamsin) { f.met_tamsin = true; lines = ['Another waking soul! Easy now, little echo. I am Tamsin — keeper of the lamps and this Lull Bell.', 'The Gloam swallowed the old songs, but not the roads. East lies Glimmergrove; its roots dream badly now. If you find its Gloamroot, put it gently to rest.', 'Rest at the bell whenever you tire — it will remember where you stood.']; }
         else {
@@ -589,7 +637,17 @@
       for (const b of this.benches) consider('bench', b, b.x, b.y, 46, 52, 'Rest at the Lull Bell');
       for (const n of this.npcs) {
         n.facing = p.x >= n.x ? 1 : -1; n.marker = this.npcMarker(n);
-        consider('npc', n, n.x, n.y, 50, 56, 'Speak with ' + (n.id.charAt(0).toUpperCase() + n.id.slice(1)));
+        if (n.id === 'elder') {
+          // Sage animation state machine: expire timed poses, startle once per room.
+          const DUR = { portal: 1.5, cast: 2.2, point: 2.2, surprise: 1.2, wave: 2.4, gift: 2.4, walk: 2.2 };
+          const st = n.anim || 'idle';
+          if (DUR[st] && this.t - (n.animStart || 0) > DUR[st]) n.anim = 'idle';
+          const skey = 'elder_surp_' + this.roomId;
+          if (n.anim === 'idle' && !this.save.flags[skey] && Math.abs(p.x - n.x) < 130 && Math.abs(p.y - n.y) < 80) {
+            this.save.flags[skey] = 1; n.anim = 'surprise'; n.animStart = this.t; n.marker = '!';
+          }
+        }
+        consider('npc', n, n.x, n.y, 50, 56, 'Speak with ' + (n.id === 'elder' ? 'the Wise Elder' : (n.id.charAt(0).toUpperCase() + n.id.slice(1))));
       }
       for (const t of this.tablets) consider('tablet', t, t.x, t.y, 44, 52, 'Read the tablet');
       for (const t of this.tablets) t.near = !!(best && best.obj === t);

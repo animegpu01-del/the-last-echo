@@ -114,95 +114,503 @@
   S.enemy = function (c, e, t) {
     c.save(); c.translate(e.x, e.y);
     const f = e.hitFlash > 0;
+    const zone = e.zone || 'vault';
+    const ZP = {
+      vault:  { a: '#2c5a5e', b: '#1c3b44', acc: '#7cf5e3', eye: '#ffd978', dk: '#0d1a20', glow: '#7cf5e3' },
+      grove:  { a: '#2f7a3a', b: '#173d22', acc: '#a6ff7a', eye: '#d8ffb0', dk: '#0a2412', glow: '#7dff9a' },
+      tarn:   { a: '#2a6aa8', b: '#123a63', acc: '#7fe3ff', eye: '#bfeaff', dk: '#081e33', glow: '#6fd8ff' },
+      forge:  { a: '#8c3a20', b: '#4a1c10', acc: '#ff9a3c', eye: '#ffd27a', dk: '#1a0b06', glow: '#ff9a3c' },
+      belfry: { a: '#4a3566', b: '#241640', acc: '#c09cff', eye: '#e6d6ff', dk: '#0d0819', glow: '#b58cff' },
+    }[zone] || { a: '#2c5a5e', b: '#1c3b44', acc: '#7cf5e3', eye: '#ffd978', dk: '#0d1a20', glow: '#7cf5e3' };
+    function E(x, y, rx, ry, col, rot) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); }
+    function eye2(x, y, r) { Art.glow(c, x, y, r * 3.2, ZP.eye, 0.8); c.fillStyle = ZP.eye; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+
     if (e.kind === 'crawler') {
+      // Ground walker — Echo Crawler (vault) / Thorn Beast (grove) / Abyssal Fish (tarn) / Lava Hound (forge) / Shadow Stalker (belfry)
       shadow(c, 0, e.h / 2 + 1, 16, 4, 0.3);
       c.scale(e.dir, 1);
-      c.strokeStyle = '#0d1a20'; c.lineWidth = 2; c.lineCap = 'round';
-      for (let i = 0; i < 3; i++) { const ph = Math.sin(e.t * 15 + i * 2.1) * 3; c.beginPath(); c.moveTo(-9 + i * 7, 5); c.lineTo(-11 + i * 7 + ph, 11); c.stroke(); }
-      c.fillStyle = '#1c3b44'; c.beginPath(); c.ellipse(0, 1, 15, 9.5, 0, 0, TAU); c.fill();
-      c.fillStyle = '#2c5a5e'; c.beginPath(); c.ellipse(-2, -2, 12, 6.5, 0, 0, TAU); c.fill();
-      // crystals
-      const cols = ['#a6fff0', '#7cf5e3', '#d6c4ff'];
-      [[-8, -6, 9, 6], [-2, -9, 12, 7], [4, -8, 10, 6], [9, -5, 7, 5]].forEach((s, i) => { c.fillStyle = cols[i % 3]; c.beginPath(); c.moveTo(s[0] - s[3] * 0.5, s[1] + 4); c.lineTo(s[0] - s[3] * 0.15, s[1] - s[2]); c.lineTo(s[0] + s[3] * 0.45, s[1] - s[2] * 0.3); c.lineTo(s[0] + s[3] * 0.5, s[1] + 4); c.fill(); });
-      c.fillStyle = '#16262e'; c.beginPath(); c.ellipse(12, 2, 5.5, 5, 0, 0, TAU); c.fill();
-      Art.glow(c, 14.5, 1, 7, '#ffb347', 0.8); c.fillStyle = '#ffd978'; c.beginPath(); c.arc(14.5, 1, 1.7, 0, TAU); c.fill();
-      c.strokeStyle = '#0d1a20'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(16, 4); c.lineTo(20, 7); c.moveTo(16, 0); c.lineTo(21, -1); c.stroke();
+      c.strokeStyle = ZP.dk; c.lineWidth = 2.2; c.lineCap = 'round';
+      for (let i = 0; i < 3; i++) { const ph = Math.sin(e.t * 15 + i * 2.1) * 3 * (Math.abs(e.vx) > 8 ? 1 : 0.3); c.beginPath(); c.moveTo(-9 + i * 7, 5); c.lineTo(-11 + i * 7 + ph, 11); c.stroke(); }
+      // body shell with segment shading
+      E(0, 1, 15, 9.5, ZP.b); E(-2, -2, 12, 6.5, ZP.a);
+      c.strokeStyle = U.hexA(ZP.dk, 0.55); c.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-9 + i * 6, -6); c.quadraticCurveTo(-7 + i * 6, 0, -9 + i * 6, 7); c.stroke(); }
+      if (zone === 'vault') {
+        // crystal cluster on the shell
+        const cols = ['#a6fff0', '#7cf5e3', '#d6c4ff'];
+        [[-8, -6, 9, 6], [-2, -9, 12, 7], [4, -8, 10, 6], [9, -5, 7, 5]].forEach((s, i) => { c.fillStyle = cols[i % 3]; c.beginPath(); c.moveTo(s[0] - s[3] * 0.5, s[1] + 4); c.lineTo(s[0] - s[3] * 0.15, s[1] - s[2]); c.lineTo(s[0] + s[3] * 0.45, s[1] - s[2] * 0.3); c.lineTo(s[0] + s[3] * 0.5, s[1] + 4); c.fill(); });
+      } else if (zone === 'grove') {
+        // thorn spikes + moss
+        c.fillStyle = '#57c84a';
+        [[-10, -5], [-4, -9], [3, -9], [9, -6]].forEach((s) => { c.beginPath(); c.moveTo(s[0] - 3, s[1] + 4); c.lineTo(s[0] + 1, s[1] - 6); c.lineTo(s[0] + 4, s[1] + 4); c.closePath(); c.fill(); });
+        c.fillStyle = '#a6ff7a'; c.beginPath(); c.arc(-6, -4, 2.4, 0, TAU); c.fill();
+      } else if (zone === 'tarn') {
+        // dorsal fin + angler lure
+        c.fillStyle = ZP.acc; c.beginPath(); c.moveTo(-8, -6); c.quadraticCurveTo(-2, -15, 6, -8); c.quadraticCurveTo(0, -6, -8, -6); c.fill();
+        c.strokeStyle = ZP.dk; c.lineWidth = 1.6; c.beginPath(); c.moveTo(11, -4); c.quadraticCurveTo(16, -12, 19, -12); c.stroke();
+        Art.glow(c, 19, -12, 9, '#7fe3ff', 0.85); c.fillStyle = '#dff6ff'; c.beginPath(); c.arc(19, -12, 2.2, 0, TAU); c.fill();
+        // tail fin at the back
+        c.fillStyle = ZP.a; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-21, -6); c.lineTo(-20, 6); c.closePath(); c.fill();
+      } else if (zone === 'forge') {
+        // glowing lava cracks + ember ears
+        c.strokeStyle = '#ff9a3c'; c.lineWidth = 1.8; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-8, 2); c.lineTo(-3, -3); c.lineTo(2, 1); c.moveTo(4, -4); c.lineTo(7, 0); c.stroke();
+        c.fillStyle = '#ff8a30'; c.beginPath(); c.moveTo(-4, -8); c.lineTo(-7, -14); c.lineTo(-1, -10); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(6, -8); c.lineTo(4, -14); c.lineTo(9, -10); c.closePath(); c.fill();
+      } else {
+        // belfry: violet crystal spines + second eye glimmer
+        c.fillStyle = '#8d6ae0';
+        [[-8, -6], [-1, -9], [6, -7]].forEach((s) => { c.beginPath(); c.moveTo(s[0] - 3, s[1] + 4); c.lineTo(s[0] + 1, s[1] - 7); c.lineTo(s[0] + 4, s[1] + 4); c.closePath(); c.fill(); });
+      }
+      // head
+      E(12, 2, 5.5, 5, ZP.dk); eye2(14.5, 1, 1.7);
+      if (zone === 'belfry') eye2(11, -1, 1.1);
+      c.strokeStyle = ZP.dk; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(16, 4); c.lineTo(20, 7); c.moveTo(16, 0); c.lineTo(21, -1); c.stroke();
+      if (zone === 'forge') { c.fillStyle = '#fff3c4'; c.beginPath(); c.moveTo(17, 2); c.lineTo(20, 4); c.lineTo(17, 6); c.closePath(); c.fill(); }
     } else if (e.kind === 'drimmer') {
+      // Floater/shooter — Sanctum Slime / Forest Wisps / Water Wraith / Flame Imp / Phantom
       const bob = Math.sin(e.t * 2.6 + e.seed) * 4;
-      Art.glow(c, 0, bob, 24, '#b58cff', 0.3);
-      c.strokeStyle = 'rgba(190,160,255,.65)'; c.lineWidth = 2; c.lineCap = 'round';
-      for (let i = 0; i < 4; i++) { const bx = -8 + i * 5.2; c.beginPath(); c.moveTo(bx, bob + 6); c.quadraticCurveTo(bx + Math.sin(e.t * 4 + i + e.seed) * 5, bob + 15, bx + Math.sin(e.t * 3 + i * 2) * 4, bob + 24); c.stroke(); }
-      const g = c.createRadialGradient(-3, bob - 5, 1, 0, bob, 14); g.addColorStop(0, '#e6d6ff'); g.addColorStop(0.6, '#8d6ae0'); g.addColorStop(1, '#3a2470');
-      c.fillStyle = g; c.beginPath(); c.moveTo(-13, bob + 4); c.quadraticCurveTo(-14, bob - 13, 0, bob - 15); c.quadraticCurveTo(14, bob - 13, 13, bob + 4); c.quadraticCurveTo(6, bob + 9, 0, bob + 6); c.quadraticCurveTo(-6, bob + 9, -13, bob + 4); c.fill();
-      c.fillStyle = '#f4ecff'; c.beginPath(); c.ellipse(-4.5, bob - 2, 2.4, 3, 0.1, 0, TAU); c.fill(); c.beginPath(); c.ellipse(4.5, bob - 2, 2.4, 3, -0.1, 0, TAU); c.fill();
-      c.fillStyle = '#2a1652'; c.beginPath(); c.arc(-4, bob - 1.6, 1.1, 0, TAU); c.fill(); c.beginPath(); c.arc(5, bob - 1.6, 1.1, 0, TAU); c.fill();
+      Art.glow(c, 0, bob, 24, ZP.glow, 0.3);
+      const g = c.createRadialGradient(-3, bob - 5, 1, 0, bob, 15);
+      g.addColorStop(0, ZP.acc); g.addColorStop(0.55, ZP.a); g.addColorStop(1, ZP.b);
+      if (zone === 'vault') {
+        // slime dome with inner bubbles
+        c.fillStyle = g; c.beginPath(); c.moveTo(-13, bob + 8); c.quadraticCurveTo(-14, bob - 12, 0, bob - 14); c.quadraticCurveTo(14, bob - 12, 13, bob + 8); c.quadraticCurveTo(0, bob + 12, -13, bob + 8); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.5)';
+        [[-6, -4], [3, -8], [7, 0], [-2, 3]].forEach((b2) => { c.beginPath(); c.arc(b2[0], bob + b2[1], 1.8, 0, TAU); c.fill(); });
+        c.fillStyle = '#0a2a33'; c.beginPath(); c.ellipse(-4.5, bob - 1, 2.2, 2.8, 0.1, 0, TAU); c.fill(); c.beginPath(); c.ellipse(4.5, bob - 1, 2.2, 2.8, -0.1, 0, TAU); c.fill();
+      } else if (zone === 'grove') {
+        // forest wisp flame with leaf wings
+        c.fillStyle = g; c.beginPath(); c.moveTo(0, bob - 16); c.quadraticCurveTo(12, bob - 4, 9, bob + 8); c.quadraticCurveTo(5, bob + 15, 0, bob + 10); c.quadraticCurveTo(-5, bob + 15, -9, bob + 8); c.quadraticCurveTo(-12, bob - 4, 0, bob - 16); c.fill();
+        c.fillStyle = '#57c84a';
+        for (const s of [-1, 1]) { c.save(); c.translate(s * 8, bob - 2); c.rotate(s * (0.5 + Math.sin(e.t * 9) * 0.25)); c.beginPath(); c.ellipse(s * 7, 0, 8, 3.4, s * 0.4, 0, TAU); c.fill(); c.restore(); }
+        eye2(-3.6, bob - 2, 1.9); eye2(3.6, bob - 2, 1.9);
+      } else if (zone === 'tarn') {
+        // jellyfish wraith with trailing tentacles
+        c.strokeStyle = U.hexA(ZP.acc, 0.8); c.lineWidth = 2; c.lineCap = 'round';
+        for (let i = 0; i < 5; i++) { const bx = -9 + i * 4.6; c.beginPath(); c.moveTo(bx, bob + 6); c.quadraticCurveTo(bx + Math.sin(e.t * 4 + i + e.seed) * 5, bob + 15, bx + Math.sin(e.t * 3 + i * 2) * 4, bob + 24); c.stroke(); }
+        c.fillStyle = g; c.beginPath(); c.moveTo(-13, bob + 4); c.quadraticCurveTo(-14, bob - 13, 0, bob - 15); c.quadraticCurveTo(14, bob - 13, 13, bob + 4); c.quadraticCurveTo(6, bob + 9, 0, bob + 6); c.quadraticCurveTo(-6, bob + 9, -13, bob + 4); c.fill();
+        eye2(-4.5, bob - 2, 2.1); eye2(4.5, bob - 2, 2.1);
+      } else if (zone === 'forge') {
+        // flame imp: horned head in a fire tuft
+        c.fillStyle = g; c.beginPath(); c.moveTo(0, bob - 15); c.quadraticCurveTo(11, bob - 6, 9, bob + 7); c.quadraticCurveTo(5, bob + 14, 0, bob + 9); c.quadraticCurveTo(-5, bob + 14, -9, bob + 7); c.quadraticCurveTo(-11, bob - 6, 0, bob - 15); c.fill();
+        c.fillStyle = '#ffd27a';
+        c.beginPath(); c.moveTo(-8, bob - 8); c.lineTo(-13, bob - 15); c.lineTo(-5, bob - 12); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(8, bob - 8); c.lineTo(13, bob - 15); c.lineTo(5, bob - 12); c.closePath(); c.fill();
+        eye2(-3.8, bob - 1, 2); eye2(3.8, bob - 1, 2);
+        c.fillStyle = '#fff3c4'; c.beginPath(); c.moveTo(-2, bob + 4); c.lineTo(2, bob + 4); c.lineTo(0, bob + 7); c.closePath(); c.fill();
+      } else {
+        // phantom: hooded ghost with wavy tail
+        c.strokeStyle = U.hexA(ZP.acc, 0.75); c.lineWidth = 2;
+        for (let i = 0; i < 3; i++) { const bx = -6 + i * 6; c.beginPath(); c.moveTo(bx, bob + 8); c.quadraticCurveTo(bx + Math.sin(e.t * 3.4 + i * 2) * 4, bob + 16, bx, bob + 24); c.stroke(); }
+        c.fillStyle = g; c.beginPath(); c.moveTo(-12, bob + 9); c.quadraticCurveTo(-13, bob - 13, 0, bob - 15); c.quadraticCurveTo(13, bob - 13, 12, bob + 9);
+        c.quadraticCurveTo(7, bob + 5, 3, bob + 10); c.quadraticCurveTo(0, bob + 5, -3, bob + 10); c.quadraticCurveTo(-7, bob + 5, -12, bob + 9); c.fill();
+        c.fillStyle = '#12081f'; c.beginPath(); c.ellipse(0, bob - 4, 7, 6.4, 0, 0, TAU); c.fill();
+        eye2(-3, bob - 4, 1.7); eye2(3, bob - 4, 1.7);
+      }
     } else if (e.kind === 'flyer') {
+      // Diver — Shadow Bat / Pixie / Deep Horror / Steam Machine / Soul Reaper
       const dive = e.state === 'dive', flap = Math.sin(e.t * 17 + e.seed) * 0.75;
       c.scale(e.dir, 1);
-      Art.glow(c, 0, 0, 16, '#ff9a5a', 0.25);
-      // wings
-      c.fillStyle = 'rgba(220,235,255,.82)';
-      for (const s of [-1, 1]) { c.save(); c.translate(-2, -3); c.scale(1, s); c.rotate(-0.25 + (dive ? -0.9 : flap * s * 0.6)); c.beginPath(); c.moveTo(0, 0); c.lineTo(-16, -12); c.lineTo(-8, -3); c.lineTo(-18, -5); c.lineTo(-4, 2); c.closePath(); c.fill(); c.restore(); }
-      c.fillStyle = '#2a2f4c'; c.beginPath(); c.ellipse(0, 0, 11, 6, dive ? 0.25 : 0, 0, TAU); c.fill();
-      c.fillStyle = '#454e7e'; c.beginPath(); c.ellipse(-2, -2, 8, 3.2, 0, 0, TAU); c.fill();
-      Art.glow(c, 6, -1.5, 7, '#ffb347', 0.8); c.fillStyle = '#ffd978'; c.beginPath(); c.arc(6, -1.5, 1.8, 0, TAU); c.fill();
-      c.fillStyle = '#e9e2d0'; c.beginPath(); c.moveTo(9, -2); c.lineTo(21, 0.5); c.lineTo(9, 2.5); c.closePath(); c.fill();
+      Art.glow(c, 0, 0, 16, ZP.glow, 0.25);
+      if (zone === 'tarn') {
+        // octopus horror: dome head + trailing tentacles (no wings)
+        const g = c.createRadialGradient(-3, -6, 1, 0, 0, 14); g.addColorStop(0, ZP.acc); g.addColorStop(0.6, ZP.a); g.addColorStop(1, ZP.b);
+        c.strokeStyle = ZP.a; c.lineWidth = 3.4; c.lineCap = 'round';
+        for (let i = 0; i < 4; i++) { const bx = -8 + i * 5.4; c.beginPath(); c.moveTo(bx, 3); c.quadraticCurveTo(bx + Math.sin(e.t * 6 + i * 2) * 4, 9, bx + Math.sin(e.t * 4 + i) * 5, 14); c.stroke(); }
+        c.fillStyle = g; c.beginPath(); c.moveTo(-11, 3); c.quadraticCurveTo(-12, -11, 0, -13); c.quadraticCurveTo(12, -11, 11, 3); c.quadraticCurveTo(0, 7, -11, 3); c.fill();
+        eye2(-3.6, -2, 2); eye2(3.6, -2, 2);
+        c.fillStyle = '#dff6ff'; c.beginPath(); c.arc(6, 0, 1.6, 0, TAU); c.fill();
+      } else if (zone === 'forge') {
+        // steam drone: riveted orb body, rotor blur, vents
+        c.save(); c.translate(0, -7); c.rotate(0);
+        c.strokeStyle = 'rgba(220,228,240,.7)'; c.lineWidth = 2;
+        for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(s * 16, -2); c.stroke(); }
+        c.restore();
+        const g = c.createRadialGradient(-3, -4, 1, 0, 0, 12); g.addColorStop(0, '#c9a189'); g.addColorStop(0.6, '#7a4a38'); g.addColorStop(1, '#3c241c');
+        c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 11, 8, 0, 0, TAU); c.fill();
+        c.strokeStyle = '#ffd27a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-8, -3); c.lineTo(8, -3); c.stroke();
+        Art.glow(c, 5, -1, 9, '#ff9a3c', 0.8); c.fillStyle = '#ffd27a'; c.beginPath(); c.arc(5, -1, 2, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(230,238,248,.5)';
+        for (let i = 0; i < 3; i++) { const sy = -((e.t * 22 + i * 9) % 16); c.beginPath(); c.arc(-8 - i * 2, -6 + sy, 2.4 - i * 0.4, 0, TAU); c.fill(); }
+        c.fillStyle = '#e9e2d0'; c.beginPath(); c.moveTo(9, -2); c.lineTo(20, 1); c.lineTo(9, 3); c.closePath(); c.fill();
+      } else if (zone === 'belfry') {
+        // soul reaper: tattered wings, hooded head, scythe
+        c.fillStyle = 'rgba(60,36,96,.9)';
+        for (const s of [-1, 1]) { c.save(); c.translate(-2, -3); c.scale(1, s); c.rotate(-0.25 + flap * s * 0.55); c.beginPath(); c.moveTo(0, 0); c.lineTo(-17, -13); c.lineTo(-9, -4); c.lineTo(-18, -6); c.lineTo(-10, 0); c.lineTo(-15, 4); c.lineTo(-4, 3); c.closePath(); c.fill(); c.restore(); }
+        c.fillStyle = '#1c1233'; c.beginPath(); c.moveTo(-10, 6); c.quadraticCurveTo(-12, -10, 0, -13); c.quadraticCurveTo(12, -10, 10, 6); c.quadraticCurveTo(4, 3, 0, 7); c.quadraticCurveTo(-4, 3, -10, 6); c.fill();
+        c.fillStyle = '#07040f'; c.beginPath(); c.ellipse(3, -5, 5.4, 4.6, 0, 0, TAU); c.fill();
+        eye2(4.6, -5, 1.6);
+        c.strokeStyle = '#c9d6e8'; c.lineWidth = 2; c.beginPath(); c.moveTo(9, -8); c.quadraticCurveTo(17, -16, 21, -8); c.stroke();
+        c.strokeStyle = '#6b4a2e'; c.lineWidth = 2; c.beginPath(); c.moveTo(9, -8); c.lineTo(13, 4); c.stroke();
+      } else if (zone === 'grove') {
+        // pixie: tiny translucent wings, leaf skirt, sparkle trail
+        c.fillStyle = 'rgba(190,255,220,.7)';
+        for (const s of [-1, 1]) { c.save(); c.translate(-2, -3); c.scale(1, s); c.rotate(-0.3 + flap * s * 0.8); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-14, -10, -15, -2); c.quadraticCurveTo(-8, 2, 0, 2); c.closePath(); c.fill(); c.restore(); }
+        E(0, 0, 7.5, 5.4, '#57c84a'); E(-1, -3, 5, 3, '#a6ff7a');
+        E(3.4, -4.4, 3.6, 3.6, '#e8c9a8');
+        eye2(4.4, -4.6, 1.1);
+        c.fillStyle = '#ff9fd0'; c.beginPath(); c.moveTo(3, -8); c.lineTo(5.4, -12); c.lineTo(7, -8); c.closePath(); c.fill();
+        c.fillStyle = '#d8ffb0'; c.beginPath(); c.arc(-10, 4 + Math.sin(e.t * 8) * 2, 1.5, 0, TAU); c.fill();
+      } else {
+        // vault shadow bat: scalloped violet-dark wings
+        c.fillStyle = 'rgba(48,36,84,.92)';
+        for (const s of [-1, 1]) { c.save(); c.translate(-2, -3); c.scale(1, s); c.rotate(-0.25 + (dive ? -0.9 : flap * s * 0.6)); c.beginPath(); c.moveTo(0, 0); c.lineTo(-16, -12); c.lineTo(-9, -3); c.lineTo(-17, -5); c.lineTo(-11, 1); c.lineTo(-15, 4); c.lineTo(-4, 2); c.closePath(); c.fill(); c.restore(); }
+        E(0, 0, 11, 6, '#241a3e', dive ? 0.25 : 0); E(-2, -2, 8, 3.2, '#3d2c63');
+        // pointed ears
+        c.fillStyle = '#241a3e'; c.beginPath(); c.moveTo(5, -6); c.lineTo(8, -11); c.lineTo(9, -5); c.closePath(); c.fill();
+        eye2(6, -1.5, 1.8);
+        c.fillStyle = '#e9e2d0'; c.beginPath(); c.moveTo(9, -2); c.lineTo(21, 0.5); c.lineTo(9, 2.5); c.closePath(); c.fill();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(13, 1.6); c.lineTo(15.5, 1.6); c.lineTo(14.2, 3.6); c.closePath(); c.fill();
+      }
     } else if (e.kind === 'warden') {
+      // Knight guardian — Hollow Knight / Spirit Warden / Sea Guardian / Blaze Knight / Void Knight
       shadow(c, 0, e.h / 2 + 1, 19, 4.5, 0.34);
       c.scale(e.dir, 1);
-      const gd = e.state === 'guard' || e.state === 'guardIdle', bob = Math.sin(e.t * 5) * 1.2;
-      // legs
-      c.fillStyle = '#1a1c2a'; rr(c, -10, 10, 8, 14, 2); c.fill(); rr(c, 3, 10, 8, 14, 2); c.fill();
-      // body bell-armor
-      const g = c.createLinearGradient(0, -22, 0, 16); g.addColorStop(0, '#8a6a52'); g.addColorStop(0.5, '#5c4334'); g.addColorStop(1, '#33241e');
+      const gd = e.state !== 'windup' && e.state !== 'thrust', bob = Math.sin(e.t * 5) * 1.2;
+      const armA = zone === 'forge' ? '#8c4a34' : zone === 'tarn' ? '#2a6aa8' : zone === 'grove' ? '#3a6b4a' : zone === 'belfry' ? '#33244d' : '#5c4334';
+      c.fillStyle = '#14161f'; rr(c, -10, 10, 8, 14, 2); c.fill(); rr(c, 3, 10, 8, 14, 2); c.fill();
+      const g = c.createLinearGradient(0, -22, 0, 16); g.addColorStop(0, armA); g.addColorStop(1, ZP.b);
       c.fillStyle = g; c.beginPath(); c.moveTo(-12, -18 + bob); c.quadraticCurveTo(-19, 2 + bob, -17, 13); c.lineTo(17, 13); c.quadraticCurveTo(19, 2 + bob, 12, -18 + bob); c.closePath(); c.fill();
-      c.strokeStyle = '#d9a35a'; c.lineWidth = 2; c.beginPath(); c.moveTo(-17, 9); c.lineTo(17, 9); c.stroke();
-      // head/helm
-      c.fillStyle = '#6e5240'; c.beginPath(); c.arc(0, -22 + bob, 10, Math.PI, 0); c.lineTo(10, -16 + bob); c.lineTo(-10, -16 + bob); c.closePath(); c.fill();
-      Art.glow(c, 3, -21 + bob, 12, '#ff7a30', 0.8); c.fillStyle = '#ffd27a'; c.fillRect(-2, -23 + bob, 9, 2.6);
-      c.fillStyle = '#3a2a22'; c.fillRect(-11, -17 + bob, 22, 3);
-      // fork-spear (back hand)
-      c.strokeStyle = '#c9b28a'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-6, -30 + bob); c.lineTo(-12, 24); c.stroke();
-      c.strokeStyle = '#e9edf5'; c.lineWidth = 2; c.beginPath(); c.moveTo(-8, -30 + bob); c.lineTo(-14, -40 + bob); c.moveTo(-5, -30 + bob); c.lineTo(-8, -42 + bob); c.moveTo(-10, -30 + bob); c.lineTo(-20, -38 + bob); c.stroke();
+      c.strokeStyle = ZP.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(-17, 9); c.lineTo(17, 9); c.stroke();
+      // helm variants
+      if (zone === 'vault') {
+        // hollow skull helm
+        c.fillStyle = '#e8e2d2'; c.beginPath(); c.arc(0, -21 + bob, 9.5, Math.PI, 0); c.lineTo(9.5, -14 + bob); c.lineTo(-9.5, -14 + bob); c.closePath(); c.fill();
+        c.fillStyle = '#0d0a08'; c.beginPath(); c.ellipse(-3.4, -19 + bob, 2.2, 2.8, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(3.4, -19 + bob, 2.2, 2.8, 0, 0, TAU); c.fill();
+        Art.glow(c, -3.4, -19 + bob, 6, '#ffd978', 0.7); Art.glow(c, 3.4, -19 + bob, 6, '#ffd978', 0.7);
+      } else if (zone === 'grove') {
+        // antler helm
+        c.fillStyle = '#6e5a44'; c.beginPath(); c.arc(0, -20 + bob, 10, Math.PI, 0); c.lineTo(10, -15 + bob); c.lineTo(-10, -15 + bob); c.closePath(); c.fill();
+        c.strokeStyle = '#d8c9a8'; c.lineWidth = 2.2; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-7, -27 + bob); c.quadraticCurveTo(-14, -34 + bob, -17, -31 + bob); c.moveTo(-5, -29 + bob); c.lineTo(-8, -36 + bob); c.moveTo(7, -27 + bob); c.quadraticCurveTo(14, -34 + bob, 17, -31 + bob); c.moveTo(5, -29 + bob); c.lineTo(8, -36 + bob); c.stroke();
+        eye2(3, -20 + bob, 1.7);
+      } else if (zone === 'tarn') {
+        c.fillStyle = '#7fa8c9'; c.beginPath(); c.arc(0, -21 + bob, 10, Math.PI, 0); c.lineTo(10, -15 + bob); c.lineTo(-10, -15 + bob); c.closePath(); c.fill();
+        c.fillStyle = '#7fe3ff'; c.beginPath(); c.moveTo(-3, -30 + bob); c.lineTo(0, -38 + bob); c.lineTo(3, -30 + bob); c.closePath(); c.fill();
+        eye2(3, -20 + bob, 1.7);
+      } else if (zone === 'forge') {
+        c.fillStyle = '#a85a34'; c.beginPath(); c.arc(0, -21 + bob, 10, Math.PI, 0); c.lineTo(10, -15 + bob); c.lineTo(-10, -15 + bob); c.closePath(); c.fill();
+        c.fillStyle = '#ff9a3c'; c.beginPath(); c.moveTo(-2, -29 + bob); c.quadraticCurveTo(2, -40 + bob, 6, -31 + bob); c.quadraticCurveTo(2, -28 + bob, -2, -29 + bob); c.fill();
+        eye2(3, -20 + bob, 1.7);
+      } else {
+        // void knight: horned black helm, violet eye slit
+        c.fillStyle = '#1c1233'; c.beginPath(); c.arc(0, -20 + bob, 10.5, Math.PI, 0); c.lineTo(10.5, -14 + bob); c.lineTo(-10.5, -14 + bob); c.closePath(); c.fill();
+        c.fillStyle = '#12081f'; c.beginPath(); c.moveTo(-8, -26 + bob); c.lineTo(-16, -12 + bob); c.lineTo(-6, -18 + bob); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(8, -26 + bob); c.lineTo(16, -12 + bob); c.lineTo(6, -18 + bob); c.closePath(); c.fill();
+        Art.glow(c, 2, -20 + bob, 12, '#b58cff', 0.85); c.fillStyle = '#e6d6ff'; c.fillRect(-3, -21.4 + bob, 10, 2.4);
+        c.strokeStyle = '#8d6ae0'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-8, 0); c.lineTo(4, -6); c.stroke();
+      }
+      c.fillStyle = '#0d0a08'; c.fillRect(-11, -16 + bob, 22, 2.6);
+      // back weapon: spear (vault) / trident (tarn) / axe-torch (forge) / antler staff (grove) / void blade (belfry)
+      c.strokeStyle = '#c9b28a'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-6, -28 + bob); c.lineTo(-12, 24); c.stroke();
+      c.strokeStyle = e.state === 'windup' ? '#ffffff' : '#e9edf5'; c.lineWidth = 2;
+      const tipY = -40 + bob;
+      if (zone === 'tarn') { c.beginPath(); c.moveTo(-8.5, -30 + bob); c.lineTo(-16, tipY); c.moveTo(-6, -30 + bob); c.lineTo(-6, tipY - 3); c.moveTo(-3.5, -30 + bob); c.lineTo(4, tipY); c.stroke(); }
+      else if (zone === 'forge') { c.fillStyle = '#ff9a3c'; c.beginPath(); c.moveTo(-20, tipY + 8); c.quadraticCurveTo(-14, tipY - 4, -9, tipY + 8); c.closePath(); c.fill(); }
+      else if (zone === 'belfry') { c.strokeStyle = '#c09cff'; c.beginPath(); c.moveTo(-8, -30 + bob); c.lineTo(-16, tipY); c.stroke(); Art.glow(c, -14, tipY + 4, 12, '#b58cff', 0.7); }
+      else { c.beginPath(); c.moveTo(-8, -30 + bob); c.lineTo(-14, tipY); c.moveTo(-5, -30 + bob); c.lineTo(-8, tipY - 2); c.moveTo(-10, -30 + bob); c.lineTo(-20, tipY + 2); c.stroke(); }
       // shield (front)
       const sx = gd ? 15 : 10, sy = gd ? -2 : 8, ang = gd ? 0 : 0.5;
       c.save(); c.translate(sx, sy + bob); c.rotate(ang);
-      const sg = c.createLinearGradient(-4, -20, 6, 20); sg.addColorStop(0, '#9a8a78'); sg.addColorStop(1, '#4a3d38');
+      const sg = c.createLinearGradient(-4, -20, 6, 20); sg.addColorStop(0, ZP.a); sg.addColorStop(1, ZP.b);
       c.fillStyle = sg; c.beginPath(); c.moveTo(-3, -21); c.quadraticCurveTo(10, -16, 8, 0); c.quadraticCurveTo(10, 16, -3, 21); c.closePath(); c.fill();
-      c.strokeStyle = '#d9a35a'; c.lineWidth = 1.6; c.stroke();
-      c.fillStyle = '#e7c15a'; c.beginPath(); c.arc(2.5, 0, 3.5, Math.PI, 0); c.lineTo(5.5, 4); c.lineTo(-0.5, 4); c.closePath(); c.fill(); c.beginPath(); c.arc(2.5, 5, 1.2, 0, TAU); c.fill();
+      c.strokeStyle = ZP.acc; c.lineWidth = 1.6; c.stroke();
+      c.fillStyle = ZP.acc; c.beginPath(); c.arc(2.5, 0, 3.5, Math.PI, 0); c.lineTo(5.5, 4); c.lineTo(-0.5, 4); c.closePath(); c.fill(); c.beginPath(); c.arc(2.5, 5, 1.2, 0, TAU); c.fill();
       c.restore();
-      if (e.state === 'windup') Art.glow(c, -14, -38, 16, '#ffd27a', 0.6);
+      if (e.state === 'windup') Art.glow(c, -14, -38, 16, ZP.glow, 0.6);
+      if (e.state === 'stagger') { c.save(); c.rotate(-0.14); c.restore(); }
     } else if (e.kind === 'turret') {
+      // Stationary guardian — Ruin Golem / Mushroom Golem / Coral Horror / Iron Sentinel / Black Warden
       shadow(c, 0, e.h / 2 + 1, 20, 4.5, 0.34);
-      c.fillStyle = '#2c1a18'; rr(c, -17, 4, 34, 11, 4); c.fill();
-      c.fillStyle = '#55322a'; rr(c, -14, -10, 28, 20, 9); c.fill();
-      c.fillStyle = '#3a211d'; rr(c, -11, -8, 22, 14, 6); c.fill();
       const ch = e.state === 'charge' ? 1 : 0.55 + 0.15 * Math.sin(e.t * 6);
-      const g = c.createRadialGradient(0, 0, 1, 0, 0, 14); g.addColorStop(0, '#fff0b0'); g.addColorStop(0.45, '#ff8a30'); g.addColorStop(1, 'rgba(120,30,10,0)');
-      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = ch; c.fillStyle = g; c.fillRect(-16, -14, 32, 28); c.restore();
-      c.fillStyle = '#1a0e0c'; c.fillRect(-8, -3, 16, 3); c.fillRect(-8, 3, 16, 3);
-      Art.glow(c, 0, 0, 26, '#ff7a30', 0.3 + (e.state === 'charge' ? 0.4 : 0.1));
-      c.fillStyle = '#6e4638'; c.beginPath(); c.moveTo(-13, -10); c.lineTo(-9, -19); c.lineTo(-4, -11); c.fill(); c.beginPath(); c.moveTo(5, -11); c.lineTo(10, -19); c.lineTo(14, -10); c.fill();
+      if (zone === 'grove') {
+        // mushroom golem: stalk body, spotted cap
+        c.fillStyle = '#c9b8a0'; rr(c, -12, -8, 24, 20, 8); c.fill();
+        c.fillStyle = '#8d4a7a'; c.beginPath(); c.ellipse(0, -10, 19, 10, 0, Math.PI, 0); c.lineTo(19, -6); c.lineTo(-19, -6); c.closePath(); c.fill();
+        c.fillStyle = '#f3d9ec'; [[-10, -14], [-2, -18], [8, -13]].forEach((s) => { c.beginPath(); c.arc(s[0], s[1], 2.6, 0, TAU); c.fill(); });
+        eye2(-4, -2, 1.9); eye2(4, -2, 1.9);
+      } else if (zone === 'tarn') {
+        // coral horror: branching coral with eyes among the polyps
+        c.strokeStyle = ZP.a; c.lineWidth = 5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(0, 12); c.lineTo(0, -8); c.moveTo(0, -2); c.quadraticCurveTo(-12, -8, -14, -16); c.moveTo(0, -4); c.quadraticCurveTo(12, -9, 14, -18); c.stroke();
+        c.strokeStyle = '#ff9fd0'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(-8, 6); c.quadraticCurveTo(-14, 0, -11, -8); c.moveTo(8, 6); c.quadraticCurveTo(14, 0, 12, -9); c.stroke();
+        c.fillStyle = ZP.acc; [[-14, -17], [14, -19], [0, -10], [-11, -9], [12, -10]].forEach((s) => { c.beginPath(); c.arc(s[0], s[1], 3, 0, TAU); c.fill(); });
+        eye2(0, 1, 2.2);
+      } else if (zone === 'forge') {
+        // iron sentinel furnace
+        c.fillStyle = '#4a3230'; rr(c, -17, 4, 34, 11, 4); c.fill();
+        c.fillStyle = '#6e4638'; rr(c, -14, -12, 28, 22, 8); c.fill();
+        c.fillStyle = '#1a0e0c'; rr(c, -9, -8, 18, 13, 4); c.fill();
+        const fg = c.createRadialGradient(0, -2, 1, 0, -2, 11); fg.addColorStop(0, '#fff0b0'); fg.addColorStop(0.5, '#ff8a30'); fg.addColorStop(1, 'rgba(120,30,10,0)');
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = ch; c.fillStyle = fg; c.fillRect(-12, -12, 24, 20); c.restore();
+        c.fillStyle = '#1a0e0c'; c.fillRect(-6, -6, 12, 2.4); c.fillRect(-6, 0, 12, 2.4);
+        c.fillStyle = '#8a5a44'; c.fillRect(9, -20, 5, 9);
+        eye2(-4.5, -9.5, 1.5); eye2(4.5, -9.5, 1.5);
+      } else if (zone === 'belfry') {
+        // black warden: crystal statue
+        c.fillStyle = '#1c1233'; c.beginPath(); c.moveTo(-15, 14); c.lineTo(-11, -10); c.lineTo(-4, -18); c.lineTo(5, -17); c.lineTo(12, -9); c.lineTo(15, 14); c.closePath(); c.fill();
+        c.strokeStyle = '#8d6ae0'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-8, 6); c.lineTo(-2, -10); c.lineTo(6, 2); c.stroke();
+        Art.glow(c, 0, -4, 22 * ch, '#b58cff', 0.25 + ch * 0.4);
+        c.fillStyle = '#c09cff'; c.beginPath(); c.moveTo(0, -12); c.lineTo(5, -3); c.lineTo(0, 4); c.lineTo(-5, -3); c.closePath(); c.fill();
+        eye2(-4, -13, 1.5); eye2(4, -13, 1.5);
+      } else {
+        // vault ruin golem: cracked stone with a rune core
+        c.fillStyle = '#3a4258'; rr(c, -17, 4, 34, 11, 4); c.fill();
+        c.fillStyle = '#565f78'; rr(c, -14, -10, 28, 20, 9); c.fill();
+        c.fillStyle = '#2c3348'; rr(c, -11, -8, 22, 14, 6); c.fill();
+        c.strokeStyle = '#141a2a'; c.lineWidth = 1.8;
+        c.beginPath(); c.moveTo(-8, -9); c.lineTo(-4, -2); c.lineTo(-7, 6); c.moveTo(9, -8); c.lineTo(5, 0); c.lineTo(9, 8); c.stroke();
+        const g = c.createRadialGradient(0, 0, 1, 0, 0, 14); g.addColorStop(0, '#eafffb'); g.addColorStop(0.45, '#7cf5e3'); g.addColorStop(1, 'rgba(20,90,90,0)');
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = ch; c.fillStyle = g; c.fillRect(-16, -14, 32, 28); c.restore();
+        c.fillStyle = '#101826'; c.fillRect(-8, -3, 16, 3); c.fillRect(-8, 3, 16, 3);
+        eye2(-4.5, -6, 1.5); eye2(4.5, -6, 1.5);
+      }
+      Art.glow(c, 0, -2, 24, ZP.glow, 0.2 + (e.state === 'charge' ? 0.35 : 0));
     } else if (e.kind === 'wisp') {
+      // Teleport dasher — Ritual Cultist / Dryad Sprite / Tide Serpent / Gear Construct / Dark Mage
       const bob = Math.sin(e.t * 3 + e.seed) * 3, al = e.state === 'fade' ? Math.max(0.15, 1 - e.stateT * 2.5) : (e.state === 'appear' ? Math.min(1, e.stateT * 4) : 1);
-      c.globalAlpha = al; Art.glow(c, 0, bob, 30, '#b58cff', 0.45 + 0.15 * Math.sin(e.t * 6));
-      const g = c.createRadialGradient(-3, bob - 5, 1, 0, bob, 16); g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#b9a4ff'); g.addColorStop(1, '#5b3fc4');
-      c.fillStyle = g; c.beginPath(); c.moveTo(0, bob - 15); c.quadraticCurveTo(13, bob - 8, 10, bob + 5); c.quadraticCurveTo(6, bob + 15, 0, bob + 11); c.quadraticCurveTo(-6, bob + 15, -10, bob + 5); c.quadraticCurveTo(-13, bob - 8, 0, bob - 15); c.fill();
-      c.fillStyle = '#1c1140'; c.beginPath(); c.ellipse(-4, bob - 1, 2.2, 3.2, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(4, bob - 1, 2.2, 3.2, 0, 0, TAU); c.fill();
-      c.fillStyle = '#e8dcff'; c.beginPath(); c.arc(-4, bob - 1.8, 0.9, 0, TAU); c.fill(); c.beginPath(); c.arc(4, bob - 1.8, 0.9, 0, TAU); c.fill();
+      c.globalAlpha = al; Art.glow(c, 0, bob, 30, ZP.glow, 0.45 + 0.15 * Math.sin(e.t * 6));
+      const g = c.createRadialGradient(-3, bob - 5, 1, 0, bob, 16); g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, ZP.acc); g.addColorStop(1, ZP.b);
+      if (zone === 'vault') {
+        // hooded cultist robe with a violet orb
+        c.fillStyle = g; c.beginPath(); c.moveTo(0, bob - 15); c.quadraticCurveTo(12, bob - 6, 10, bob + 12); c.quadraticCurveTo(0, bob + 16, -10, bob + 12); c.quadraticCurveTo(-12, bob - 6, 0, bob - 15); c.fill();
+        c.fillStyle = '#12081f'; c.beginPath(); c.ellipse(0, bob - 6, 5.6, 5, 0, 0, TAU); c.fill();
+        eye2(-2, bob - 6, 1.3); eye2(2.4, bob - 6, 1.3);
+        Art.glow(c, 11, bob + 2, 11, '#c09cff', 0.8); c.fillStyle = '#e6d6ff'; c.beginPath(); c.arc(11, bob + 2, 2.6, 0, TAU); c.fill();
+      } else if (zone === 'grove') {
+        // dryad sprite: deer head, antlers, leaf skirt
+        c.strokeStyle = ZP.a; c.lineWidth = 3; c.lineCap = 'round';
+        for (let i = 0; i < 3; i++) { const bx = -6 + i * 6; c.beginPath(); c.moveTo(bx, bob + 8); c.quadraticCurveTo(bx + Math.sin(e.t * 3 + i) * 3, bob + 14, bx, bob + 18); c.stroke(); }
+        E(0, bob + 2, 9, 8, ZP.b); E(0, bob - 4, 7, 6.4, '#c9a87a');
+        c.strokeStyle = '#d8c9a8'; c.lineWidth = 1.9;
+        c.beginPath(); c.moveTo(-4, bob - 9); c.quadraticCurveTo(-10, bob - 16, -12, bob - 13); c.moveTo(-3, bob - 10); c.lineTo(-6, bob - 17); c.moveTo(4, bob - 9); c.quadraticCurveTo(10, bob - 16, 12, bob - 13); c.moveTo(3, bob - 10); c.lineTo(6, bob - 17); c.stroke();
+        eye2(-2.6, bob - 4, 1.5); eye2(2.8, bob - 4, 1.5);
+        c.fillStyle = '#57c84a'; c.beginPath(); c.moveTo(-8, bob + 6); c.lineTo(0, bob + 15); c.lineTo(8, bob + 6); c.closePath(); c.fill();
+      } else if (zone === 'tarn') {
+        // tide serpent: S-curve body, finned head
+        c.strokeStyle = ZP.a; c.lineWidth = 6; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-13, bob + 12); c.quadraticCurveTo(-4, bob + 2, -2, bob + 6); c.quadraticCurveTo(1, bob + 12, 6, bob + 2); c.stroke();
+        c.strokeStyle = ZP.acc; c.lineWidth = 2.4;
+        c.beginPath(); c.moveTo(-13, bob + 12); c.quadraticCurveTo(-4, bob + 2, -2, bob + 6); c.stroke();
+        E(7, bob - 3, 6.4, 5, ZP.b); E(9, bob - 4, 4, 3.2, ZP.a);
+        c.fillStyle = ZP.acc; c.beginPath(); c.moveTo(3, bob - 8); c.lineTo(8, bob - 15); c.lineTo(11, bob - 6); c.closePath(); c.fill();
+        eye2(9, bob - 4, 1.7);
+        c.fillStyle = '#dff6ff'; c.beginPath(); c.moveTo(12, bob - 1); c.lineTo(16, bob + 1); c.lineTo(12, bob + 3); c.closePath(); c.fill();
+      } else if (zone === 'forge') {
+        // gear construct: rotating toothed wheel with a furnace core
+        const rot = e.t * 2.2;
+        c.save(); c.translate(0, bob); c.rotate(rot);
+        c.fillStyle = ZP.b;
+        for (let i = 0; i < 8; i++) { c.save(); c.rotate(i * Math.PI / 4); c.fillRect(9, -3, 6, 6); c.restore(); }
+        c.beginPath(); c.arc(0, 0, 11, 0, TAU); c.fill();
+        c.restore();
+        const fg = c.createRadialGradient(0, bob, 1, 0, bob, 10); fg.addColorStop(0, '#fff0b0'); fg.addColorStop(0.55, '#ff8a30'); fg.addColorStop(1, 'rgba(120,30,10,0)');
+        c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = fg; c.beginPath(); c.arc(0, bob, 9, 0, TAU); c.fill(); c.restore();
+        eye2(-3, bob - 9, 1.5); eye2(3, bob - 9, 1.5);
+      } else {
+        // dark mage: pointed hood, violet orb staff
+        c.fillStyle = g; c.beginPath(); c.moveTo(0, bob - 16); c.quadraticCurveTo(11, bob - 4, 9, bob + 12); c.quadraticCurveTo(0, bob + 16, -9, bob + 12); c.quadraticCurveTo(-11, bob - 4, 0, bob - 16); c.fill();
+        c.fillStyle = '#0d0618'; c.beginPath(); c.moveTo(-6, bob - 4); c.quadraticCurveTo(-2, bob - 12, 3, bob - 13); c.lineTo(7, bob - 2); c.quadraticCurveTo(0, bob + 2, -6, bob - 4); c.fill();
+        eye2(1.5, bob - 5, 1.6);
+        c.strokeStyle = '#6b4a2e'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(10, bob + 12); c.lineTo(13, bob - 10); c.stroke();
+        Art.glow(c, 13, bob - 12, 10, '#c09cff', 0.85); c.fillStyle = '#e6d6ff'; c.beginPath(); c.arc(13, bob - 12, 2.4, 0, TAU); c.fill();
+      }
     }
     if (f) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(0.75, e.hitFlash * 5); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(0, 0, (e.w || 26) * 0.62, (e.h || 26) * 0.56, 0, 0, TAU); c.fill(); }
     c.restore();
-    // warden guard hint / wisp alpha restore automatically via save/restore
   };
 
+  // ================= THE WISE ELDER (one sage, five regional forms) =================
+  const ELDER_PAL = {
+    vault:  { robe: '#2b4476', robeDk: '#16264a', trim: '#e8c15a', crys: '#57c8ff', aura: '#57c8ff', trim2: '#57c8ff' },
+    grove:  { robe: '#1e6b34', robeDk: '#0f3d1f', trim: '#f0cf7a', crys: '#7dff9a', aura: '#7dff9a', trim2: '#7dff9a' },
+    tarn:   { robe: '#14507e', robeDk: '#0a2e4a', trim: '#cfe3f2', crys: '#6fd8ff', aura: '#6fd8ff', trim2: '#9fe8ff', wings: true },
+    forge:  { robe: '#7a1626', robeDk: '#3d0a12', trim: '#f0cf7a', crys: '#ff9a3c', aura: '#ff9a3c', trim2: '#ffb347' },
+    belfry: { robe: '#2c2145', robeDk: '#130c26', trim: '#b58cff', crys: '#c09cff', aura: '#c09cff', trim2: '#c09cff' },
+  };
+  function drawElder(c, o, t) {
+    const P = ELDER_PAL[o.zone] || ELDER_PAL.vault;
+    const anim = o.anim || 'idle';
+    const at = Math.max(0, t - (o.animStart || 0));
+    const seed = o.seed || 0;
+    const breathe = Math.sin(t * 1.9 + seed) * 0.9;
+    const walkBob = anim === 'walk' ? Math.abs(Math.sin(at * 9)) * 2.4 : 0;
+    const talkBob = anim === 'talk' ? Math.sin(at * 9) * 1.1 : 0;
+    const bow = anim === 'sad' ? 0.3 : anim === 'think' ? 0.14 : 0;
+    const lean = anim === 'surprise' ? -0.1 * Math.min(1, at * 3) : anim === 'sad' ? 0.08 : 0;
+    let alpha = 1, pScale = 1;
+    if (anim === 'portal') {
+      const aIn = Math.min(1, at / 0.45), aOut = Math.min(1, Math.max(0, (1.5 - at) / 0.4));
+      alpha = Math.min(aIn, aOut); pScale = 0.82 + 0.18 * Math.min(1, at / 0.9);
+    }
+    c.save(); c.globalAlpha = alpha; c.scale(pScale, pScale); c.rotate(lean);
+    // magical aura
+    Art.glow(c, -3, -34, 54 + Math.sin(t * 2.2 + seed) * 4, P.aura, anim === 'cast' ? 0.42 : 0.2);
+    // portal swirl
+    if (anim === 'portal') {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) {
+        c.strokeStyle = U.hexA(P.crys, 0.5 - i * 0.12); c.lineWidth = 2.2;
+        c.beginPath(); c.arc(0, -32, 20 + i * 9 + Math.sin(at * 6) * 2, at * 4 + i * 2.1, at * 4 + i * 2.1 + 2.4); c.stroke();
+      }
+      Art.glow(c, 0, -32, 60, P.crys, 0.35 * Math.min(1, at * 2));
+      c.restore();
+    }
+    // translucent wings (Drowned Kingdom form)
+    if (P.wings) {
+      const flap = Math.sin(t * 5.2 + seed) * 0.16;
+      for (const s of [-1, 1]) {
+        c.save(); c.translate(-4, -36); c.scale(s, 1); c.rotate(-0.5 + flap * s);
+        const wg = c.createLinearGradient(0, 0, -46, -12);
+        wg.addColorStop(0, 'rgba(190,230,255,.75)'); wg.addColorStop(1, 'rgba(110,180,230,.12)');
+        c.fillStyle = wg; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-26, -22, -46, -16 - Math.sin(t * 5.2) * 3);
+        c.quadraticCurveTo(-32, -2, -40, 4); c.quadraticCurveTo(-20, 8, 0, 6); c.closePath(); c.fill(); c.restore();
+      }
+    }
+    c.translate(0, breathe * 0.4 + walkBob + talkBob + bow * 5);
+    // robe (long, jagged hem)
+    const sway = Math.sin(t * 1.7 + seed) * 1.2 + (anim === 'walk' ? Math.sin(at * 9) * 2.4 : 0);
+    const rg = c.createLinearGradient(0, -46, 0, 0); rg.addColorStop(0, P.robe); rg.addColorStop(1, P.robeDk);
+    c.beginPath();
+    c.moveTo(-11, -44);
+    c.quadraticCurveTo(-17, -22, -15 + sway * 0.4, -4);
+    c.lineTo(-9 + sway * 0.3, -1.5); c.lineTo(-4, -4.5); c.lineTo(1, -1.2); c.lineTo(6, -4.5); c.lineTo(11, -1.5); c.lineTo(15 + sway * 0.4, -4);
+    c.quadraticCurveTo(17, -24, 11, -44);
+    c.quadraticCurveTo(0, -49, -11, -44);
+    c.closePath(); c.fillStyle = rg; c.fill(); c.strokeStyle = '#0a0d1c'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    // robe shading + gold trim down the front and hem
+    c.fillStyle = U.hexA('#000000', 0.22); c.beginPath(); c.moveTo(-11, -44); c.quadraticCurveTo(-17, -22, -15 + sway * 0.4, -4); c.lineTo(-8, -4); c.quadraticCurveTo(-10, -24, -6, -45); c.closePath(); c.fill();
+    c.strokeStyle = P.trim; c.lineWidth = 2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(4, -42); c.quadraticCurveTo(6, -26, 5, -13); c.stroke();
+    c.beginPath(); c.moveTo(-13 + sway * 0.4, -5); c.quadraticCurveTo(0, -2.5, 13 + sway * 0.4, -5); c.stroke();
+    // belt with gold buckle + gem
+    rr(c, -12, -17, 24, 5.5, 2); c.fillStyle = '#241a12'; c.fill(); c.strokeStyle = '#0a0d1c'; c.lineWidth = 1.4; c.stroke();
+    rr(c, 0, -17.4, 8, 6.2, 1.5); c.fillStyle = P.trim; c.fill(); c.stroke();
+    c.fillStyle = P.crys; c.beginPath(); c.arc(4, -14.3, 1.8, 0, TAU); c.fill();
+    // free arm (left): wave / think / gift
+    c.strokeStyle = P.robeDk; c.lineWidth = 6; c.lineCap = 'round';
+    if (anim === 'wave') {
+      const wa = Math.sin(at * 10) * 0.5;
+      c.save(); c.translate(-10, -38); c.rotate(-2.4 + wa);
+      c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-3, -12, 1, -20); c.stroke();
+      c.fillStyle = '#e8c9a8'; c.beginPath(); c.arc(1, -22, 3.4, 0, TAU); c.fill(); c.restore();
+    } else if (anim === 'think') {
+      c.beginPath(); c.moveTo(-10, -38); c.quadraticCurveTo(-16, -28, -6, -24); c.stroke();
+      c.fillStyle = '#e8c9a8'; c.beginPath(); c.arc(-5, -24, 3.2, 0, TAU); c.fill();
+    } else if (anim === 'gift') {
+      c.beginPath(); c.moveTo(-10, -38); c.quadraticCurveTo(-4, -30, 8, -28); c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(-10, -38); c.quadraticCurveTo(-16, -26, -13, -16); c.stroke();
+      c.fillStyle = '#e8c9a8'; c.beginPath(); c.arc(-13, -15, 3.2, 0, TAU); c.fill();
+    }
+    // staff arm + staff (raised for point / cast)
+    const staffRot = anim === 'cast' ? -1.15 + Math.sin(at * 3) * 0.08 : anim === 'point' ? -0.55 : anim === 'gift' ? -0.25 : 0;
+    c.strokeStyle = P.robeDk; c.lineWidth = 6.4;
+    c.beginPath(); c.moveTo(10, -38); c.quadraticCurveTo(16, -32, 15, -26); c.stroke();
+    c.fillStyle = '#e8c9a8'; c.beginPath(); c.arc(15, -25, 3.4, 0, TAU); c.fill();
+    c.save(); c.translate(15, -25); c.rotate(staffRot);
+    c.strokeStyle = '#6b4a2e'; c.lineWidth = 3.6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, 26); c.quadraticCurveTo(2, -12, 1, -34); c.stroke();
+    // claw curl holding the crystal
+    c.strokeStyle = '#8a6238'; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(1, -34); c.quadraticCurveTo(10, -40, 7, -46); c.moveTo(1, -34); c.quadraticCurveTo(-6, -40, -4, -45); c.stroke();
+    const orbPulse = anim === 'cast' ? 1.5 + 0.4 * Math.sin(at * 12) : anim === 'point' ? 1.25 : 1;
+    Art.glow(c, 1, -42, 20 * orbPulse, P.crys, anim === 'cast' || anim === 'point' ? 0.75 : 0.45);
+    const og = c.createRadialGradient(1, -44, 1, 1, -42, 6.5 * orbPulse);
+    og.addColorStop(0, '#ffffff'); og.addColorStop(0.45, P.crys); og.addColorStop(1, U.hexA(P.crys, 0.25));
+    c.fillStyle = og; c.beginPath(); c.arc(1, -42, 5.4 * orbPulse, 0, TAU); c.fill();
+    c.restore();
+    if (anim === 'cast') {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = U.hexA(P.crys, 0.7); c.lineWidth = 2;
+      c.beginPath(); c.arc(15, -66, 12 + at * 22 % 14, 0, TAU); c.stroke();
+      for (let i = 0; i < 5; i++) { const a = at * 7 + i * 1.26; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(15 + Math.cos(a) * 22, -66 + Math.sin(a) * 12, 1.7, 0, TAU); c.fill(); }
+      c.restore();
+    }
+    if (anim === 'gift') {
+      Art.glow(c, 12, -28, 16, P.crys, 0.6);
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(12, -28, 3, 0, TAU); c.fill();
+    }
+    // head: elderly face, long white beard, pointed hat
+    c.save(); c.translate(1, -47); c.rotate(bow + (anim === 'think' ? 0.16 : 0) + (anim === 'surprise' ? -0.12 : 0));
+    // beard (long, with a lively tip when talking)
+    const beardTip = anim === 'talk' ? Math.sin(at * 11) * 2.2 : Math.sin(t * 1.8 + seed) * 0.8;
+    c.beginPath();
+    c.moveTo(-7, -4); c.quadraticCurveTo(-8, 12, 1 + beardTip, 26 + Math.abs(beardTip));
+    c.quadraticCurveTo(8, 12, 7, -4); c.quadraticCurveTo(0, -1, -7, -4); c.closePath();
+    c.fillStyle = '#eef2f8'; c.fill(); c.strokeStyle = '#0a0d1c'; c.lineWidth = 1.6; c.stroke();
+    c.strokeStyle = 'rgba(150,165,190,.7)'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(-3, 4); c.quadraticCurveTo(-2, 14, 0, 20); c.moveTo(4, 4); c.quadraticCurveTo(4, 13, 4 + beardTip * 0.6, 19); c.stroke();
+    // face
+    c.fillStyle = '#e8c9a8'; c.beginPath(); c.ellipse(0, -6, 8, 8.6, 0, 0, TAU); c.fill(); c.strokeStyle = '#0a0d1c'; c.lineWidth = 1.6; c.stroke();
+    // white hair at the sides + brows
+    c.fillStyle = '#eef2f8';
+    c.beginPath(); c.ellipse(-7, -5, 3, 7, 0.2, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(7.4, -5, 2.8, 6.4, -0.2, 0, TAU); c.fill();
+    c.strokeStyle = '#f4f7fc'; c.lineWidth = 1.8; c.lineCap = 'round';
+    if (anim === 'sad') { c.beginPath(); c.moveTo(-5, -10); c.lineTo(-1, -8.4); c.moveTo(5, -10); c.lineTo(1, -8.4); c.stroke(); }
+    else if (anim === 'surprise') { c.beginPath(); c.moveTo(-5, -11); c.lineTo(-1, -11); c.moveTo(5, -11); c.lineTo(1, -11); c.stroke(); }
+    else { c.beginPath(); c.moveTo(-5, -9.6); c.lineTo(-1, -9); c.moveTo(5, -9.6); c.lineTo(1, -9); c.stroke(); }
+    // eyes (glinting with the regional crystal color)
+    Art.glow(c, 2.6, -6, 6, P.crys, 0.55);
+    c.fillStyle = '#241a12';
+    if (anim === 'sad') { c.beginPath(); c.moveTo(-3.4, -6.6); c.lineTo(-0.6, -5.4); c.moveTo(5.6, -6.6); c.lineTo(2.8, -5.4); c.strokeStyle = '#241a12'; c.lineWidth = 1.4; c.stroke(); }
+    else if (anim === 'surprise') { c.fillStyle = '#fff'; c.beginPath(); c.arc(-2, -6, 1.9, 0, TAU); c.fill(); c.beginPath(); c.arc(3.4, -6, 1.9, 0, TAU); c.fill(); c.fillStyle = '#241a12'; c.beginPath(); c.arc(-1.6, -6, 0.9, 0, TAU); c.fill(); c.beginPath(); c.arc(3.8, -6, 0.9, 0, TAU); c.fill(); }
+    else { c.beginPath(); c.arc(-2, -6, 1.3, 0, TAU); c.fill(); c.beginPath(); c.arc(3.4, -6, 1.3, 0, TAU); c.fill(); }
+    // nose + mouth under the beard
+    c.strokeStyle = 'rgba(120,80,50,.8)'; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(2.8, -5); c.quadraticCurveTo(4.4, -2, 2.8, -1); c.stroke();
+    if (anim === 'sad') { c.beginPath(); c.moveTo(0, 1.6); c.quadraticCurveTo(2.6, 0.4, 5, 1.6); c.stroke(); }
+    else if (anim === 'surprise') { c.fillStyle = '#5a3320'; c.beginPath(); c.ellipse(2.6, 1.2, 1.5, 1.9, 0, 0, TAU); c.fill(); }
+    else if (anim === 'talk') { c.beginPath(); c.moveTo(0.4, 1); c.quadraticCurveTo(2.6, 1 + Math.sin(at * 11) * 0.9, 4.8, 1); c.stroke(); }
+    // pointed hat with a bent tip, gold band + buckle
+    const tipFlop = Math.sin(t * 1.6 + seed) * 2.2;
+    c.beginPath();
+    c.moveTo(-9, -12); c.quadraticCurveTo(-7, -26, -2 + tipFlop * 0.4, -34);
+    c.quadraticCurveTo(4 + tipFlop, -37, 6 + tipFlop * 1.4, -33);
+    c.quadraticCurveTo(8, -24, 10, -12); c.closePath();
+    const hg = c.createLinearGradient(0, -36, 0, -10); hg.addColorStop(0, P.robe); hg.addColorStop(1, P.robeDk);
+    c.fillStyle = hg; c.fill(); c.strokeStyle = '#0a0d1c'; c.lineWidth = 1.9; c.stroke();
+    c.beginPath(); c.ellipse(0, -11, 17, 4.6, -0.04, 0, TAU); c.fillStyle = P.robeDk; c.fill(); c.stroke();
+    c.strokeStyle = P.trim; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(-9.6, -13.4); c.quadraticCurveTo(0, -10.6, 10, -13.2); c.stroke();
+    rr(c, 3.4, -16.4, 5.4, 4.6, 1.2); c.fillStyle = P.trim; c.fill(); c.strokeStyle = '#0a0d1c'; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = P.crys; c.beginPath(); c.arc(6.1, -14.1, 1.4, 0, TAU); c.fill();
+    c.restore(); // head
+    c.restore(); // elder root
+    // regional ambient particles around his feet
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) {
+      const ph = (t * 0.35 + i / 6 + seed) % 1;
+      const px = Math.sin((i * 2.4 + seed) * 7) * 20 + Math.sin(t * 1.4 + i) * 3;
+      const py = -ph * 44;
+      c.globalAlpha = 0.55 * (1 - ph);
+      if (o.zone === 'grove') {
+        c.fillStyle = '#7dff9a'; c.save(); c.translate(px, py); c.rotate(t * 2 + i); c.beginPath(); c.ellipse(0, 0, 3.4, 1.8, 0, 0, TAU); c.fill(); c.restore();
+      } else if (o.zone === 'tarn') {
+        c.strokeStyle = '#bfeaff'; c.lineWidth = 1.4; c.beginPath(); c.arc(px, py, 2 + ph * 2, 0, TAU); c.stroke();
+      } else if (o.zone === 'forge') {
+        c.fillStyle = '#ffb347'; c.beginPath(); c.arc(px, py, 1.6, 0, TAU); c.fill();
+      } else {
+        c.fillStyle = P.crys; c.beginPath(); c.arc(px, py, 1.5, 0, TAU); c.fill();
+      }
+    }
+    c.restore();
+    // thought / surprise glyphs
+    if (anim === 'think' && at > 0.5) { c.fillStyle = 'rgba(255,244,214,.9)'; c.font = 'bold 17px Georgia, serif'; c.textAlign = 'center'; c.fillText('…', 16, -74 + Math.sin(t * 3) * 2); }
+    if (anim === 'surprise' && at < 1.1) { c.fillStyle = '#ffe9a8'; c.font = 'bold 24px Georgia, serif'; c.textAlign = 'center'; c.fillText('!', 14, -76); }
+  }
   // ================= NPCS =================
   S.npc = function (c, o, t) {
     const x = o.x, y = o.y, bob = Math.sin(t * 1.8 + (o.seed || 0)) * 1.2;
     shadow(c, x, y + 1, 20, 4.5, 0.3);
     c.save(); c.translate(x, y + bob); const face = o.facing || 1; c.scale(face, 1);
-    if (o.id === 'tamsin') {
+    if (o.id === 'elder') {
+      drawElder(c, o, t);
+    } else if (o.id === 'tamsin') {
       Art.glow(c, 20, -34, 60, '#ffcf7a', 0.38 + 0.06 * Math.sin(t * 2.5));
       // staff + lantern
       c.strokeStyle = '#4a3524'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(20, 2); c.quadraticCurveTo(23, -26, 17, -44); c.stroke();

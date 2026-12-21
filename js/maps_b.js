@@ -24,6 +24,7 @@
       grid: b.done(),
       objects: [
         { t: 'tablet', id: 't_forge', x: 9.5, y: 16, title: 'Foundry Ledger', lines: ['“Day 400 of the Unmaking. The furnaces still burn, though no one remembers what we forged. Brann says: keep the coals alive. Fire is a kind of memory too.”'] },
+        { t: 'npc', id: 'elder', x: 13.5, y: 16 },
         { t: 'pickup', kind: 'charm', id: 'moss', x: 8.5, y: 10 },
       ],
       exits: [
@@ -105,6 +106,7 @@
       grid: b.done(),
       objects: [
         { t: 'tablet', id: 't_tarn', x: 22.5, y: 18, title: 'Tarn-Keeper’s Verse', lines: ['“Mirror, mirror, hold the sky. Tell me where the lost notes lie. One fell deep and one fell far; one waits high where the bell-towers are.”'] },
+        { t: 'npc', id: 'elder', x: 25.5, y: 18 },
         { t: 'pickup', kind: 'charm', id: 'thistle', x: 15.5, y: 8 },
       ],
       exits: [
@@ -217,6 +219,7 @@
       objects: [
         { t: 'pickup', kind: 'keepsake', id: 'keep_sable', x: 8.0, y: 9 },
         { t: 'tablet', id: 't_belfry', x: 29.4, y: 5, title: 'Belfry Vigil', lines: ['“Above this stair, the king still rings his half-note, over and over, waiting for someone to answer. Do not pity him. Answer him.”'] },
+        { t: 'npc', id: 'elder', x: 10.5, y: 44 },
       ],
       exits: [
         { x: 1.3, y: 42.2, w: 1.6, h: 2.2, to: 'grove_shaft', spawn: 'c' },

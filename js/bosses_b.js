@@ -362,8 +362,8 @@
       // tattered royal cloak (flowing below)
       const sway = Math.sin(t * 2) * 6, low = this.y > this.hoverHigh - 30;
       const cg = ctx.createLinearGradient(0, -70, 0, 34);
-      if (p2) { cg.addColorStop(0, '#3a2468'); cg.addColorStop(0.5, '#221446'); cg.addColorStop(1, 'rgba(50,30,100,0.05)'); }
-      else { cg.addColorStop(0, '#2c2a62'); cg.addColorStop(0.5, '#1a1840'); cg.addColorStop(1, 'rgba(36,32,86,0.05)'); }
+      if (p2) { cg.addColorStop(0, '#571226'); cg.addColorStop(0.5, '#320a18'); cg.addColorStop(1, 'rgba(70,10,24,0.05)'); }
+      else { cg.addColorStop(0, '#40101f'); cg.addColorStop(0.5, '#220814'); cg.addColorStop(1, 'rgba(52,12,28,0.05)'); }
       ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(-16, -70); ctx.bezierCurveTo(-40, -44, -46 + sway * 0.3, -6, -52 + sway, 26); ctx.quadraticCurveTo(-38 + sway, 14, -28 + sway * 0.8, 30 + Math.sin(t * 2.3) * 3); ctx.quadraticCurveTo(-16 + sway * 0.6, 16, -6 + sway * 0.5, 34 + Math.sin(t * 2.3 + 1) * 3); ctx.quadraticCurveTo(4 + sway * 0.5, 16, 14 + sway * 0.6, 32 + Math.sin(t * 2.3 + 2) * 3); ctx.quadraticCurveTo(26 + sway * 0.8, 14, 36 + sway, 28); ctx.quadraticCurveTo(44 + sway * 0.6, 8, 46, -8); ctx.bezierCurveTo(44, -44, 38, -58, 16, -70); ctx.closePath(); ctx.fill();
       // cloak trim
       ctx.strokeStyle = U.hexA(p2 ? '#ffd36e' : '#c9a24a', 0.75); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-40 + sway * 0.6, 2); ctx.quadraticCurveTo(-18 + sway * 0.4, 14, 0, 4); ctx.quadraticCurveTo(18 + sway * 0.4, 14, 40 + sway * 0.6, 2); ctx.stroke();
@@ -434,7 +434,7 @@
   // ============================================================
   class Guardian extends TLE.BossBase {
     constructor(game) {
-      super(game, 'guardian', { name: 'Forgotten Guardian', title: 'Sentinel of the Vault Below', hp: 300, w: 64, h: 104, touch: 1, introT: 1.2 });
+      super(game, 'guardian', { name: 'The Corrupted Guardian', title: 'Sentinel of the Vault Below', hp: 300, w: 64, h: 104, touch: 1, introT: 1.2 });
       this.y = this.floorY; this.fired = 0; this.jumpFrom = 0; this.jumpTo = 0; this.jumpT = 0; this.chargeDir = -1; this.ghostColor = '#8fe6ff'; this.lastAtk = '';
       this.slamY = 0;
     }

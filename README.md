@@ -45,6 +45,7 @@ Gamepads are not required; save slots, settings and control reference are availa
 - **Five bosses** — the Forgotten Guardian, Gloamroot, the Bellwright, Morrow of the Tarn and the Black Knight, each with distinct patterns, telegraphs and a second wind.
 - **Charms and relics** — equip two charms at a time (Ember, Hearth, Moss, Thistle, Wayfarer) and recover relics to raise your vitality.
 - **Playable hero with a full animation set** — the little white-hooded wanderer with a dark visor face, orange scarf and short silver sword, drawn procedurally with idle (both facings), walk, run, jump (rise / apex / fall), light and heavy sword slashes in three directions (wind-up / swing / impact / recovery), the falling down-slash, Echo Step dash with blue speed streaks, Echo Pulse cast, energy charging, hurt recoil and a full collapse-and-respawn defeat.
+- **The Wise Elder & bestiary reskin** — one recurring elderly sage who changes form per kingdom (blue sanctuary, green forest, winged blue tarn, red foundry, dark citadel) with portal/point/cast/talk/think/sad/wave/gift animations, and every enemy redrawn as its kingdom's bestiary creature (Echo Crawler, Thorn Beast, Water Wraith, Lava Hound, Void Knight…) with AI and hitboxes unchanged. See `docs/ART_REBUILD.md`.
 - **Zero dependencies** — plain HTML, CSS and classic JavaScript files. Open `index.html` straight from disk or serve it from any static host.
 
 ## Project layout
