@@ -81,14 +81,15 @@
     mouse: { x: -1, y: -1, down: false, clicked: false, rclicked: false, wheel: 0, inside: false },
     map: {
       left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
-      jump: ['Space', 'KeyZ'], attack: ['KeyJ', 'KeyX'], dash: ['KeyK', 'KeyC', 'ShiftLeft', 'ShiftRight'],
-      spell: ['KeyL', 'KeyV'], mend: ['KeyE'], interact: ['KeyE', 'KeyF'],
+      jump: ['Space', 'KeyZ'], attack: ['KeyJ', 'KeyX'], dash: ['ShiftLeft', 'ShiftRight', 'KeyC'],
+      spell: ['KeyK', 'KeyL', 'KeyV'], mend: ['KeyE'], interact: ['KeyE', 'KeyF'],
       pause: ['Escape', 'KeyP'], map: ['Tab', 'KeyM'], confirm: ['Enter', 'Space', 'KeyZ', 'KeyJ'],
       cancel: ['Escape', 'Backspace', 'KeyX'], menuLeft: ['ArrowLeft', 'KeyA'], menuRight: ['ArrowRight', 'KeyD'],
     },
     init(canvas) {
       const block = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backspace', 'Slash', 'Quote']);
       window.addEventListener('keydown', (e) => {
+        if (this.captureAction) { e.preventDefault(); Input.capturedCode = e.code; Input.captureAction = null; return; }
         if (block.has(e.code)) e.preventDefault();
         if (e.repeat) return;
         this.keys[e.code] = true;
@@ -137,7 +138,44 @@
     released(a) { return !!this.releasedSet[a]; },
     anyPressed() { for (const k in this.pressedSet) if (this.pressedSet[k]) return true; return false; },
     releaseAllVirtual() { for (const k in this.virtual) this.virtual[k] = false; },
+    captureAction: null, capturedCode: null,
+    // Remap one action to a single primary key (stored in settings.bindings, applied on load).
+    rebind(action, code) {
+      if (!code) return;
+      const s = TLE.settings; s.bindings = s.bindings || {};
+      s.bindings[action] = code;
+      this.map[action] = [code];
+      if (action === 'dash') this.map.dash = [code, 'ShiftLeft', 'ShiftRight'];
+      if (action === 'confirm') this.map.confirm = [code, 'Enter'];
+      TLE.saveSettings();
+    },
+    applyBindings() {
+      const b = TLE.settings && TLE.settings.bindings; if (!b) return;
+      for (const a in b) { if (this.map[a]) { this.map[a] = [b[a]]; if (a === 'dash') this.map.dash = [b[a], 'ShiftLeft', 'ShiftRight']; if (a === 'confirm') this.map.confirm = [b[a], 'Enter']; } }
+    },
+    keyLabel(code) {
+      if (!code) return '—';
+      return code.replace(/^Key/, '').replace(/^Digit/, '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'Shift')
+        .replace('Space', 'Space').replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('ArrowLeft', '←').replace('ArrowRight', '→')
+        .replace('Escape', 'Esc').replace('Backspace', '⌫');
+    },
   });
+  // Fullscreen: edge-to-edge play (with landscape lock on mobile when the browser allows it).
+  TLE.toggleFullscreen = function () {
+    const el = document.documentElement;
+    const done = () => {
+      try {
+        const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if (document.fullscreenElement && coarse && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+      } catch (e) { /* orientation lock is best-effort */ }
+      setTimeout(() => TLE.View.resize(), 180);
+    };
+    try {
+      if (document.fullscreenElement) { document.exitFullscreen().then(done).catch(done); }
+      else if (el.requestFullscreen) { el.requestFullscreen({ navigationUI: 'hide' }).then(done).catch(() => { el.requestFullscreen().then(done).catch(done); }); }
+      else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); done(); }
+    } catch (e) { /* fullscreen unsupported — the game still fills its window */ }
+  };
 
   // ---------------- View ----------------
   const View = (TLE.View = {
@@ -147,10 +185,16 @@
       const onResize = () => this.resize();
       window.addEventListener('resize', onResize);
       window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+      document.addEventListener('fullscreenchange', onResize);
       this.resize();
     },
     resize() {
-      const vw = window.innerWidth, vh = window.innerHeight;
+      const vv = window.visualViewport;
+      const vw = (vv && vv.width) || window.innerWidth || document.documentElement.clientWidth;
+      const vh = (vv && vv.height) || window.innerHeight || document.documentElement.clientHeight;
+      // Fit the whole 960x540 world inside the screen (never stretched/cropped); the stage
+      // background matches the canvas edge color so the playfield reads edge-to-edge.
       const s = Math.min(vw / TLE.W, vh / TLE.H);
       const w = Math.max(1, Math.floor(TLE.W * s)), h = Math.max(1, Math.floor(TLE.H * s));
       const x = Math.floor((vw - w) / 2), y = Math.floor((vh - h) / 2);
@@ -280,6 +324,7 @@
   TLE.Camera = Camera;
 
   // ---------------- Settings ----------------
-  TLE.settings = Object.assign({ music: 0.7, sfx: 0.8, shake: true, touch: 'auto', flash: true }, TLE.Storage.get('settings', {}));
+  TLE.settings = Object.assign({ music: 0.7, sfx: 0.8, shake: true, touch: 'auto', flash: true, device: null, touchSize: 'm', touchOpacity: 0.9, bindings: {} }, TLE.Storage.get('settings', {}));
   TLE.saveSettings = function () { TLE.Storage.set('settings', TLE.settings); };
+  Input.applyBindings();
 })();

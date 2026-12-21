@@ -16,7 +16,9 @@
       this.cam = new TLE.Camera(); this.particles = new TLE.Particles(); this.ui = new TLE.UI(this);
       this.save = this.newSave(0);
       this.bindTouch();
-      this.ui.openTitle();
+      this.applyTouchMode();
+      // First screen: the player chooses PC or Mobile (remembered; switchable any time in Settings).
+      if (!TLE.settings.device) this.ui.openDeviceSelect(); else this.ui.openTitle();
       const boot = document.getElementById('boot'); if (boot) boot.classList.add('hide');
       window.__TLE = TLE; TLE.game = this;
       this._last = performance.now(); this._acc = 0;
@@ -51,14 +53,20 @@
       this.save = this.newSave(slot); this.player = null;
       this.state = 'playing'; this.introQueue = true; this.applyTouchMode();
       this.enterRoom('vault_awake', 'default');
-      this.trans = { t: 1, phase: 'in', speed: 2.8, fn: null, done: () => {
-        TLE.Audio.sfx('bell', { vol: 0.5, f: 196 });
-        this.ui.say('', [
-          'Cold stone beneath your back. Somewhere above, a bell hangs half-rung, waiting for an answer.',
-          'You are Wren — the last echo of Solmere. The Gloam has swallowed the songs of this kingdom, and the dark is still listening.',
-          'Move with A / D or the arrow keys. Find the road east, little echo. Wake gently.'],
-          () => { this.ui.toast('A / D — move   ·   Space — jump   ·   J — strike', '#ffe3a1'); this.ui.toast('E — interact / hold to mend   ·   Esc — pause', '#ffe3a1'); });
-      } };
+      // Opening cinematic: Elyndra, Arden, the Black Knight — then the awakening.
+      const beginPlay = () => {
+        this.state = 'playing'; this.applyTouchMode();
+        this.trans = { t: 1, phase: 'in', speed: 2.8, fn: null, done: () => {
+          TLE.Audio.sfx('bell', { vol: 0.5, f: 196 });
+          this.ui.say('', [
+            'Cold stone beneath your back. Somewhere above, a bell hangs half-rung, waiting for an answer.',
+            'You are the last echo of Elyndra. The Black Knight swallowed its memories, and the dark is still listening.',
+            'Move with A / D or the arrow keys. Find the road east, little echo. Wake gently.'],
+            () => { this.ui.toast('A / D — move   ·   Space — jump   ·   J — strike', '#ffe3a1'); this.ui.toast('E — interact / hold to mend   ·   Esc — pause', '#ffe3a1'); });
+        } };
+      };
+      if (TLE.Cinematic) { this.state = 'cinematic'; TLE.Cinematic.start(this, beginPlay); }
+      else beginPlay();
     },
     loadSlot(slot) {
       const raw = TLE.Storage.get('slot' + slot, null); if (!raw) { TLE.Audio.sfx('deny'); return; }
@@ -84,7 +92,7 @@
       if (!this.player) { this.spawnPoint = sp; this.player = new TLE.Player(this); }
       const p = this.player;
       p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.onGround = true; p.onPlat = false; p.hurtT = 0; p.attackT = 0; p.attackActive = false; p.charging = false; p.chargeT = 0; p.mendHold = 0; p.dashT = 0; p.dashCd = 0; p.ghosts = []; p.spawnT = 0.6; p.waveCd = 0; p.inWater = false; p.jumpHeld = false; p.airJumps = 0; p.attackBuffer = 0;
-      for (let i = 0; i < p.scarf.length; i++) { p.scarf[i].x = sp.x - p.facing * 4.4 - i * 2.6; p.scarf[i].y = sp.y - 21; }
+      for (let i = 0; i < p.scarf.length; i++) { p.scarf[i].x = sp.x - p.facing * 4.6 - i * 2.5; p.scarf[i].y = sp.y - 20.2; }
       if (opts.revive || p.dead) p.revive(this);
       p.iframes = Math.max(p.iframes, 0.7); p.hpShown = S.hp;
       this.particles.list.length = 0; this.projectiles = [];
@@ -141,8 +149,8 @@
       const S = this.save, out = [];
       for (const id of ['ember', 'hearth']) { const ch = TLE.CHARMS[id]; out.push({ key: id, kind: 'charm', id, name: ch.name, desc: ch.desc, price: id === 'ember' ? 100 : 130, color: ch.color, owned: S.charms.indexOf(id) >= 0 }); }
       const lvl = S.upgrades.edge || 0, prices = [70, 130, 200];
-      if (lvl < 3) out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge ' + (lvl + 1), desc: 'Temper the silver blade: +4 strike damage (' + (10 + lvl * 4) + ' → ' + (14 + lvl * 4) + ').', price: prices[lvl], color: '#ff7a5c', level: lvl });
-      else out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge', desc: 'The silver blade hums at its keenest.', price: 0, color: '#ff7a5c', maxed: true });
+      if (lvl < 3) out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge ' + (lvl + 1), desc: 'Temper the silver blade: +4 strike damage (' + (10 + lvl * 4) + ' → ' + (14 + lvl * 4) + ').', price: prices[lvl], color: '#8fe6ff', level: lvl });
+      else out.push({ key: 'edge', kind: 'upgrade', id: 'edge', name: 'Resonant Edge', desc: 'The silver blade hums at its keenest.', price: 0, color: '#8fe6ff', maxed: true });
       return out;
     },
     buyShopItem(it) {
@@ -174,7 +182,7 @@
           else if (!ab.breaker) lines.push('With the Step you can cross the Gloam Veil in the Verdant Shaft. Beyond it wait the Cinderworks — find Brann. His Bellbreaker shatters cracked stone.');
           else if ((S.relics || []).indexOf('relic_vault') < 0) lines.push('That cracked floor beside my dais… I always pretended not to see it. Something hums beneath Hearthglow. A heavy blow might open the way.');
           else if (!ab.djump) lines.push('Mirror Tarn lies past Brann’s forge, through the cracked tunnel. Its drowned muse, Morrow, keeps the Tidecall — a second leap for the climb to the Belfry.');
-          else if (!f.boss_vareth) lines.push('So you carry the Tidecall. Then only the Silent Belfry remains. Climb, echo. Answer the half-note — and come back to tell me what the whole song sounds like.');
+          else if (!f.boss_vareth) lines.push('So you carry the Tidecall. Then only the Black Citadel remains. Climb, echo. Face the Black Knight who took Arden from you — and come back to tell me what the whole song sounds like.');
           else lines.push('Listen… do you hear it? The lamps are humming in tune again. You did that, little echo.');
           lines.push(f.met_tamsin > 1 ? 'Mind the pools in Mirror Tarn — they only splash, but they do slow a traveler down.' : 'If you see Lirra in Glimmergrove, tell her the lamps still burn.');
           f.met_tamsin = (f.met_tamsin || 1) + 1;
@@ -216,10 +224,15 @@
     applyTouchMode() {
       const s = TLE.settings, coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && !window.matchMedia('(pointer: fine)').matches);
       if (I.touchUsed) this.touchSeen = true;
-      const on = s.touch === 'on' || (s.touch !== 'off' && (coarse || this.touchSeen) && s.touch === 'auto');
-      // 'auto' shows touch controls on coarse pointers or once a touch has been seen
-      const show = s.touch === 'on' || (s.touch === 'auto' && (coarse || this.touchSeen));
+      // An explicit PC/Mobile choice always wins; 'auto' falls back to pointer detection.
+      let show;
+      if (s.device === 'mobile') show = true;
+      else if (s.device === 'pc') show = false;
+      else show = s.touch === 'on' || (s.touch === 'auto' && (coarse || this.touchSeen));
       document.body.classList.toggle('touch', !!show);
+      document.body.classList.toggle('tsize-s', s.touchSize === 's');
+      document.body.classList.toggle('tsize-l', s.touchSize === 'l');
+      const tEl = document.getElementById('touch'); if (tEl) tEl.style.opacity = s.touchOpacity === undefined ? 0.9 : s.touchOpacity;
       document.body.classList.toggle('play', !!show && this.state === 'playing');
       const S = this.save || { abilities: {} }, dim = (id, v) => { const el = document.getElementById(id); if (el) el.classList.toggle('dim', !!v); };
       if (S.abilities) { dim('tb-dash', !S.abilities.dash); dim('tb-spell', !S.abilities.wave); dim('tb-mend', !(S.hp < this.maxHp() && (S.echo || 0) >= 25)); }
@@ -408,7 +421,7 @@
             this.fightEnding = null; return;
           }
           TLE.Audio.setMusic(TLE.ZONES[room.zone].music);
-          const bonus = { gloamroot: 40, bellwright: 60, morrow: 80 }[fe.key] || 30;
+          const bonus = { gloamroot: 40, bellwright: 60, morrow: 80, guardian: 70 }[fe.key] || 30;
           this.addLumens(bonus, b.x, b.floorY - 90);
           this.rewardPickup(room);
         }

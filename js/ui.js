@@ -69,11 +69,13 @@
       const g = this.game, st = g.state;
       if (st === 'playing') { if (this.dialogue) this.updateDialogue(dt); return; }
       switch (st) {
+        case 'device': this.updateDevice(); break;
+        case 'cinematic': if (TLE.Cinematic) TLE.Cinematic.update(dt); break;
         case 'title': this.updateTitle(); break;
         case 'saves': this.updateSaves(); break;
         case 'pause': this.updatePause(); break;
         case 'settings': this.updateSettings(); break;
-        case 'controls': if (I.pressed('confirm') || I.pressed('cancel') || I.pressed('pause') || this.clickHot()) { TLE.Audio.sfx('uiBack'); g.state = this.ctrlReturn; } break;
+        case 'controls': this.updateControls(); break;
         case 'inventory': this.updateInventory(dt); break;
         case 'map': if (I.pressed('confirm') || I.pressed('cancel') || I.pressed('pause') || I.pressed('map') || this.clickHot()) { TLE.Audio.sfx('uiBack'); g.state = 'playing'; } break;
         case 'shop': this.updateShop(); break;
@@ -95,6 +97,54 @@
       }
     }
 
+    // ---------- device selection (first screen; remembered, switchable any time) ----------
+    openDeviceSelect() {
+      const g = this.game; g.state = 'device'; this.deviceSel = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1 : 0; this.hot = [];
+      TLE.Audio.setMusic('title');
+      if (document.body.classList) document.body.classList.remove('play');
+      g.applyTouchMode();
+    }
+    chooseDevice(dev) {
+      const s = TLE.settings; s.device = dev; s.touch = dev === 'mobile' ? 'on' : 'off';
+      TLE.saveSettings(); TLE.Audio.sfx('uiConfirm');
+      this.game.applyTouchMode(); this.openTitle();
+      this.toast(dev === 'mobile' ? 'Touch controls ready — switch any time in Settings' : 'Keyboard controls ready — switch any time in Settings', '#ffe3a1');
+    }
+    updateDevice() {
+      if (this.clickHot()) return;
+      const hv = this.hoverHot();
+      if (hv === 0 || hv === 1) { if (this.deviceSel !== hv) { this.deviceSel = hv; TLE.Audio.sfx('uiMove', { vol: 0.5 }); } this.hover = hv; }
+      if (I.pressed('left') || I.pressed('right')) { this.deviceSel = this.deviceSel ? 0 : 1; TLE.Audio.sfx('uiMove'); }
+      if (I.pressed('confirm')) this.chooseDevice(this.deviceSel ? 'mobile' : 'pc');
+    }
+    drawDevice(c) {
+      const g = this.game, t = this.t; this.hot = [];
+      this.drawTitleBg(c, t, 0.55); bgDim(c, 0.35);
+      glowText(c, 'WHERE DO YOU WANT TO PLAY?', 480, 108, 40, '#fff1c9', 'rgba(255,190,90,.5)', 'center', '700');
+      label(c, 'Choose your controls — you can switch between PC and Mobile at any time in Settings.', 480, 138, 15, DIM, 'center', 'italic', 1, true);
+      const cards = [
+        { x: 150, title: 'PC', sub: 'Keyboard · mouse menus · gamepad', lines: ['A / D move · Space jump · Shift dash', 'J strike · K Echo Pulse · E interact', 'Remappable keys · Esc pause'] },
+        { x: 510, title: 'MOBILE', sub: 'Touch joystick + large buttons', lines: ['Virtual stick to move & aim', 'Jump · Strike · Dash · Pulse · Mend', 'Multi-touch · resizable controls'] },
+      ];
+      cards.forEach((cd, i) => {
+        const sel = i === this.deviceSel, y = 190, w = 300, h = 210;
+        this.addHot(cd.x, y, w, h, () => { if (this.deviceSel === i) this.chooseDevice(i ? 'mobile' : 'pc'); else { this.deviceSel = i; TLE.Audio.sfx('uiMove'); } }, i);
+        c.save(); rr(c, cd.x, y, w, h, 16); c.fillStyle = sel ? 'rgba(28,42,78,.94)' : 'rgba(10,15,30,.85)'; c.fill();
+        c.strokeStyle = sel ? GOLD : 'rgba(160,175,210,.3)'; c.lineWidth = sel ? 2.6 : 1.4; c.stroke();
+        if (sel) { c.globalCompositeOperation = 'lighter'; TLE.Art.glow(c, cd.x + w / 2, y + 58, 130, '#ffd98a', 0.22); c.globalCompositeOperation = 'source-over'; }
+        // icon: keyboard for PC, touch circles for mobile
+        c.strokeStyle = sel ? '#ffe9b0' : '#9fb0cc'; c.lineWidth = 2.4;
+        if (i === 0) { rr(c, cd.x + 88, y + 34, 124, 52, 8); c.stroke(); c.fillStyle = sel ? GOLD : '#9fb0cc'; for (let r2 = 0; r2 < 3; r2++) for (let k2 = 0; k2 < 6; k2++) { c.beginPath(); c.arc(cd.x + 104 + k2 * 18, y + 48 + r2 * 14, 2.6, 0, TAU); c.fill(); } }
+        else { c.beginPath(); c.arc(cd.x + 118, y + 60, 26, 0, TAU); c.stroke(); c.beginPath(); c.arc(cd.x + 182, y + 74, 15, 0, TAU); c.stroke(); c.beginPath(); c.arc(cd.x + 150, y + 44, 8, 0, TAU); c.stroke(); }
+        c.restore();
+        glowText(c, cd.title, cd.x + w / 2, y + 118, 34, sel ? '#fff1c9' : '#b9c2d6', 'rgba(255,190,90,.35)', 'center', '700');
+        label(c, cd.sub, cd.x + w / 2, y + 142, 14, sel ? '#ffe9b0' : DIM, 'center', 'italic', 1, true);
+        cd.lines.forEach((ln, li) => label(c, ln, cd.x + w / 2, y + 168 + li * 17, 12.5, '#a9b6d2', 'center'));
+      });
+      label(c, '← →  choose    ·    Enter / tap  confirm', 480, 448, 14, 'rgba(180,192,218,.75)', 'center');
+      label(c, 'Your choice is remembered on this device.', 480, 474, 12, DIM, 'center', 'italic', 1, true);
+    }
+
     // ---------- title ----------
     openTitle() {
       const g = this.game; g.state = 'title'; this.titleSel = 0; this.hot = [];
@@ -108,7 +158,8 @@
         { label: 'Continue', enabled: last !== null, fn: () => { if (last !== null) g.loadSlot(last); } },
         { label: 'Load Journey', enabled: this.anySlot(), fn: () => { this.openSaves('load'); } },
         { label: 'Settings', enabled: true, fn: () => { this.setReturn = 'title'; g.state = 'settings'; this.setSel = 0; } },
-        { label: 'Controls', enabled: true, fn: () => { this.ctrlReturn = 'title'; g.state = 'controls'; } },
+        { label: 'Controls', enabled: true, fn: () => { this.ctrlReturn = 'title'; g.state = 'controls'; this.ctrlSel = 0; this.rebindAction = null; } },
+        { label: 'Credits', enabled: true, fn: () => { g.state = 'credits'; this.creditsT = 0; this.creditsY = 0; } },
       ];
     }
     lastSlot() { const l = TLE.Storage.get('lastSlot', null); if (l !== null && l !== undefined && TLE.Storage.get('slot' + l, null)) return l; for (let i = 0; i < 3; i++) if (TLE.Storage.get('slot' + i, null)) return i; return null; }
@@ -163,9 +214,9 @@
       c.save(); c.strokeStyle = 'rgba(242,198,109,.45)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(300, ty + 44); c.lineTo(430, ty + 44); c.moveTo(530, ty + 44); c.lineTo(660, ty + 44); c.stroke();
       c.fillStyle = GOLD; c.beginPath(); c.moveTo(480, ty + 38); c.lineTo(487, ty + 44); c.lineTo(480, ty + 50); c.lineTo(473, ty + 44); c.closePath(); c.fill(); c.restore();
       // menu
-      const items = this.titleMenu(), y0 = 300;
+      const items = this.titleMenu(), y0 = 284;
       for (let i = 0; i < items.length; i++) {
-        const it = items[i], y = y0 + i * 44, sel = i === this.titleSel && it.enabled;
+        const it = items[i], y = y0 + i * 38, sel = i === this.titleSel && it.enabled;
         const idx = this.addHot(350, y - 26, 260, 40, () => { if (!it.enabled) { TLE.Audio.sfx('deny'); return; } if (this.titleSel === i) { TLE.Audio.sfx('uiConfirm'); it.fn(); } else { this.titleSel = i; TLE.Audio.sfx('uiMove'); } }, i);
         if (sel) { const pul = 0.5 + 0.5 * Math.sin(t * 4); c.save(); c.globalCompositeOperation = 'lighter'; TLE.Art.glow(c, 480, y - 7, 120, '#ffd98a', 0.2 + 0.08 * pul); c.restore(); }
         label(c, it.label, 480, y, sel ? 26 : 23, !it.enabled ? 'rgba(130,140,165,.42)' : sel ? '#fff1c9' : '#b9c2d6', 'center', sel ? '700' : '600');
@@ -244,7 +295,8 @@
         { label: 'Satchel & Charms', fn: () => { g.state = 'inventory'; this.invSel = 0; this.invMsg = ''; } },
         { label: 'Map of Solmere', fn: () => { g.state = 'map'; this.mapT = 0; } },
         { label: 'Settings', fn: () => { this.setReturn = 'pause'; g.state = 'settings'; this.setSel = 0; } },
-        { label: 'Controls', fn: () => { this.ctrlReturn = 'pause'; g.state = 'controls'; } },
+        { label: 'Controls', fn: () => { this.ctrlReturn = 'pause'; g.state = 'controls'; this.ctrlSel = 0; this.rebindAction = null; } },
+        { label: 'Control Scheme: ' + (TLE.settings.device === 'mobile' ? 'Mobile' : TLE.settings.device === 'pc' ? 'PC' : 'Auto'), fn: () => { const s = TLE.settings; s.device = s.device === 'mobile' ? 'pc' : 'mobile'; s.touch = s.device === 'mobile' ? 'on' : 'off'; TLE.saveSettings(); g.applyTouchMode(); TLE.Audio.sfx('uiConfirm'); this.toast('Controls: ' + (s.device === 'mobile' ? 'Mobile touch' : 'PC keyboard'), '#ffe3a1'); } },
         { label: 'Save & Return to Title', fn: () => { g.saveGame(); this.openTitle(); } },
       ];
     }
@@ -276,18 +328,22 @@
     settingRows() {
       const s = TLE.settings;
       return [
+        { id: 'device', label: 'Control scheme', kind: 'choice', val: s.device === 'mobile' ? 'mobile' : s.device === 'pc' ? 'pc' : 'auto', choices: ['pc', 'mobile', 'auto'], names: ['PC', 'Mobile', 'Auto-detect'] },
+        { id: 'fullscreen', label: 'Fullscreen', kind: 'action', val: null, actionLabel: 'Enter fullscreen' },
         { id: 'music', label: 'Music volume', kind: 'slider', val: s.music },
         { id: 'sfx', label: 'Sound volume', kind: 'slider', val: s.sfx },
+        { id: 'touchSize', label: 'Touch button size', kind: 'choice', val: s.touchSize || 'm', choices: ['s', 'm', 'l'], names: ['Small', 'Medium', 'Large'] },
+        { id: 'touchOpacity', label: 'Touch opacity', kind: 'slider', val: s.touchOpacity === undefined ? 0.9 : s.touchOpacity },
         { id: 'shake', label: 'Screen shake', kind: 'toggle', val: s.shake !== false },
         { id: 'flash', label: 'Bright flashes', kind: 'toggle', val: s.flash !== false },
-        { id: 'touch', label: 'Touch controls', kind: 'choice', val: s.touch || 'auto', choices: ['auto', 'on', 'off'], names: ['Auto', 'Always on', 'Off'] },
       ];
     }
     adjustSetting(row, dir) {
       const s = TLE.settings;
-      if (row.kind === 'slider') { s[row.id] = U.clamp(Math.round((s[row.id] + dir * 0.1) * 10) / 10, 0, 1); TLE.Audio.setVolumes(s.music, s.sfx); if (row.id === 'sfx') TLE.Audio.sfx('uiMove'); }
+      if (row.kind === 'slider') { s[row.id] = U.clamp(Math.round((s[row.id] + dir * 0.1) * 10) / 10, 0, 1); if (row.id === 'music' || row.id === 'sfx') TLE.Audio.setVolumes(s.music, s.sfx); if (row.id === 'sfx') TLE.Audio.sfx('uiMove'); if (row.id === 'touchOpacity') this.game.applyTouchMode(); }
       else if (row.kind === 'toggle') { s[row.id] = !row.val; TLE.Audio.sfx('uiMove'); }
-      else if (row.kind === 'choice') { const i = row.choices.indexOf(row.val); s.touch = row.choices[(i + dir + row.choices.length) % row.choices.length]; this.game.applyTouchMode(); }
+      else if (row.kind === 'choice') { const i = row.choices.indexOf(row.val), nv = row.choices[(i + dir + row.choices.length) % row.choices.length]; if (row.id === 'device') { s.device = nv === 'auto' ? null : nv; s.touch = nv === 'mobile' ? 'on' : nv === 'pc' ? 'off' : 'auto'; } else s[row.id] = nv; this.game.applyTouchMode(); }
+      else if (row.kind === 'action') { if (row.id === 'fullscreen') TLE.toggleFullscreen(); }
       TLE.saveSettings();
     }
     updateSettings() {
@@ -307,10 +363,10 @@
       const rows = this.settingRows(), t = this.t; this.hot = [];
       if (this.setReturn === 'title') this.drawTitleBg(c, t, 0.74); else bgDim(c, 0.74);
       bgDim(c, 0.38);
-      panel(c, 210, 70, 540, 408, 0.88);
-      glowText(c, 'Settings', 480, 122, 32, '#fff1c9', 'rgba(255,190,90,.45)', 'center', '700');
+      panel(c, 210, 52, 540, 448, 0.88);
+      glowText(c, 'Settings', 480, 100, 32, '#fff1c9', 'rgba(255,190,90,.45)', 'center', '700');
       for (let i = 0; i < rows.length; i++) {
-        const r = rows[i], y = 176 + i * 52, sel = i === this.setSel;
+        const r = rows[i], y = 146 + i * 40, sel = i === this.setSel;
         this.addHot(250, y - 28, 460, 42, () => { if (this.setSel === i) { this.adjustSetting(r, r.kind === 'slider' ? (I.mouse.x > 480 ? 1 : -1) : 1); } else { this.setSel = i; TLE.Audio.sfx('uiMove'); } }, 'r' + i);
         if (sel) { c.save(); rr(c, 246, y - 28, 468, 42, 9); c.fillStyle = 'rgba(255,215,130,.08)'; c.fill(); c.strokeStyle = 'rgba(242,198,109,.45)'; c.lineWidth = 1.4; c.stroke(); c.restore(); }
         label(c, r.label, 286, y, 19, sel ? '#fff1c9' : '#c3cce0', 'left', sel ? '700' : '600');
@@ -321,32 +377,76 @@
           this.addHot(566, y - 24, 30, 34, () => { this.setSel = i; this.adjustSetting(r, -1); }, 'l' + i);
           this.addHot(742, y - 24, 30, 34, () => { this.setSel = i; this.adjustSetting(r, 1); }, 'rr' + i);
         } else {
-          const txt = r.kind === 'toggle' ? (r.val ? 'On' : 'Off') : r.names[r.choices.indexOf(r.val)];
+          const txt = r.kind === 'toggle' ? (r.val ? 'On' : 'Off') : r.kind === 'action' ? r.actionLabel : r.names[r.choices.indexOf(r.val)];
           label(c, '◀  ' + txt + '  ▶', 806, y, 17, sel ? GOLD : '#9fabc8', 'right');
         }
       }
-      const by = 176 + rows.length * 52 + 6, selB = this.setSel === rows.length;
+      const by = 146 + rows.length * 40 + 8, selB = this.setSel === rows.length;
       this.addHot(360, by - 28, 240, 40, () => { TLE.Audio.sfx('uiBack'); this.game.state = this.setReturn; }, 'back');
       label(c, '← Back', 480, by, selB ? 21 : 19, selB ? '#fff1c9' : '#b9c2d6', 'center', selB ? '700' : '600');
       label(c, '↑ ↓  select   ·   ← →  adjust   ·   ESC  back', 480, 516, 13, 'rgba(170,182,208,.65)', 'center');
     }
 
-    // ---------- controls ----------
+    // ---------- controls (view + remapping) ----------
+    controlRows() {
+      const I2 = TLE.Input;
+      const k = (a) => I2.keyLabel((I2.map[a] || [])[0]);
+      return [
+        { act: null, label: 'Move', desc: 'A / D   or   ← / →' },
+        { act: null, label: 'Look up / down', desc: 'W / S   or   ↑ / ↓' },
+        { act: 'jump', label: 'Jump · Tidecall', desc: 'press again in mid-air for a second leap' },
+        { act: 'attack', label: 'Strike', desc: 'hold for Bellbreaker, release to shatter' },
+        { act: 'dash', label: 'Echo Step (dash)', desc: 'passes Gloam Veils & most attacks' },
+        { act: 'spell', label: 'Echo Pulse', desc: 'costs 25 Echo' },
+        { act: 'mend', label: 'Mend / Interact', desc: 'hold to mend (Echo) · F interact only' },
+        { act: null, label: 'Aim strikes', desc: 'hold ↑ or ↓ (in air) while striking' },
+        { act: 'pause', label: 'Pause', desc: 'also P' },
+        { act: 'map', label: 'Map', desc: 'also M' },
+      ].map((r) => ({ act: r.act, label: r.label, desc: r.desc, key: r.act ? k(r.act) : null }));
+    }
+    updateControls() {
+      const g = this.game, rows = this.controlRows();
+      if (this.ctrlSel === undefined) this.ctrlSel = 0;
+      // waiting for a key press to bind
+      if (this.rebindAction) {
+        if (TLE.Input.capturedCode) {
+          const code = TLE.Input.capturedCode; TLE.Input.capturedCode = null;
+          if (code !== 'Escape') { TLE.Input.rebind(this.rebindAction, code); TLE.Audio.sfx('uiConfirm'); this.toast('Bound ' + this.rebindAction + ' → ' + TLE.Input.keyLabel(code), '#ffe3a1'); }
+          this.rebindAction = null; TLE.Input.captureAction = null;
+        }
+        return;
+      }
+      if (this.clickHot()) return;
+      const hv = this.hoverHot();
+      if (hv !== -1 && typeof hv === 'number') { if (this.ctrlSel !== hv) { this.ctrlSel = hv; TLE.Audio.sfx('uiMove', { vol: 0.5 }); } this.hover = hv; }
+      if (I.pressed('down')) { this.ctrlSel = (this.ctrlSel + 1) % rows.length; TLE.Audio.sfx('uiMove'); }
+      if (I.pressed('up')) { this.ctrlSel = (this.ctrlSel + rows.length - 1) % rows.length; TLE.Audio.sfx('uiMove'); }
+      if (I.pressed('confirm')) {
+        const r = rows[this.ctrlSel];
+        if (r && r.act) { this.rebindAction = r.act; TLE.Input.captureAction = r.act; TLE.Audio.sfx('uiMove'); }
+      }
+      if (I.pressed('cancel') || I.pressed('pause')) { TLE.Audio.sfx('uiBack'); g.state = this.ctrlReturn; }
+    }
     drawControls(c) {
       const t = this.t; this.hot = [];
       bgDim(c, 0.82);
-      panel(c, 110, 56, 740, 440, 0.88);
-      glowText(c, 'Controls', 480, 106, 32, '#fff1c9', 'rgba(255,255,255,.35)', 'center', '700');
-      const rows = [
-        ['Move', 'A / D   or   ← / →'], ['Look up / down', 'W / S   or   ↑ / ↓'], ['Jump  ·  Tidecall', 'Space / Z   (press again in mid-air)'],
-        ['Strike', 'J / X   — hold for Bellbreaker, release to shatter'], ['Echo Step (dash)', 'K / C / Shift   — passes Gloam Veils & most attacks'],
-        ['Echo Pulse', 'L / V   — costs 25 Echo'], ['Mend / Interact', 'E  (hold to mend: 33 Echo)   ·   F  interact only'], ['Aim strikes', 'Hold ↑ or ↓ (in air) while striking'],
-        ['Pause', 'Esc / P'], ['Map', 'Tab / M'], ['Confirm / Cancel', 'Enter / Space / Z / J   ·   Esc / Backspace / X'],
-      ];
-      for (let i = 0; i < rows.length; i++) { const y = 148 + i * 30; label(c, rows[i][0], 160, y, 16, GOLD, 'left', '700'); label(c, rows[i][1], 356, y, 16, '#d5dcec'); }
-      label(c, 'Touch: left stick to move & aim · Strike, Jump, Step, Pulse, Mend buttons at right · tap menus to use them', 480, 478, 12.5, DIM, 'center', 'italic', 1, true);
-      this.addHot(380, 492, 200, 34, () => { TLE.Audio.sfx('uiBack'); this.game.state = this.ctrlReturn; }, 'back');
-      label(c, '← Back', 480, 514, 17, '#e8dcc0', 'center');
+      panel(c, 110, 48, 740, 452, 0.88);
+      glowText(c, 'Controls', 480, 96, 32, '#fff1c9', 'rgba(255,255,255,.35)', 'center', '700');
+      const dev = TLE.settings.device === 'mobile' ? 'Mobile' : TLE.settings.device === 'pc' ? 'PC' : 'Auto-detect';
+      label(c, 'Scheme: ' + dev + ' — switch in Settings or the pause menu', 480, 120, 13, CYAN, 'center', 'italic', 1, true);
+      const rows = this.controlRows();
+      if (this.ctrlSel === undefined) this.ctrlSel = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i], y = 146 + i * 27, sel = i === this.ctrlSel;
+        if (r.act) this.addHot(140, y - 18, 680, 24, () => { if (this.ctrlSel === i) { this.rebindAction = r.act; TLE.Input.captureAction = r.act; TLE.Audio.sfx('uiMove'); } else { this.ctrlSel = i; TLE.Audio.sfx('uiMove'); } }, i);
+        if (sel) { c.save(); rr(c, 138, y - 18, 684, 24, 7); c.fillStyle = 'rgba(255,215,130,.09)'; c.fill(); c.strokeStyle = 'rgba(242,198,109,.5)'; c.lineWidth = 1.2; c.stroke(); c.restore(); }
+        label(c, r.label, 160, y + 1, 15, GOLD, 'left', '700');
+        label(c, r.desc, 360, y + 1, 14, '#c3cce0');
+        if (r.key) label(c, this.rebindAction === r.act ? 'press a key…' : '[' + r.key + ']', 812, y + 1, 15, sel ? '#ffe9b0' : CYAN, 'right', '700');
+      }
+      label(c, 'Select a highlighted action and press a key to rebind it. Touch: stick + Strike/Jump/Step/Pulse/Mend buttons.', 480, 466, 12, DIM, 'center', 'italic', 1, true);
+      this.addHot(380, 474, 200, 32, () => { if (this.rebindAction) { this.rebindAction = null; TLE.Input.captureAction = null; } else { TLE.Audio.sfx('uiBack'); this.game.state = this.ctrlReturn; } }, 'back');
+      label(c, this.rebindAction ? 'Esc — cancel…' : '← Back', 480, 496, 16, '#e8dcc0', 'center');
     }
 
     // ---------- HUD ----------

@@ -1,10 +1,10 @@
-/* The Last Echo — hero art: the dark wanderer (rig, poses, cloak tail, slash, dash & pulse effects)
-   Look: messy white hair over a shadow-black face with glowing red eyes, a long black hooded cloak
-   lined with crimson that streams behind him, dark leather armor with belt and buckle, heavy boots,
-   gloves, and a long silver sword with a faint red magical glow.
-   Animations (per reference sheet): 1 Idle, 2 Walk, 3 Run, 4 Jump, 5 Attack (red crescent),
-   6 Hurt (flinch), 7 Death (kneel -> collapse), 8 Dash (red speed streaks) — plus the game's
-   upward / falling strikes, Bellbreaker charge, Mend and Echo Pulse cast. */
+/* The Last Echo — hero art: the little white-hooded wanderer (official main character)
+   Look (per reference sheet): round white hood with two pointed tufts, dark navy face opening
+   with pale grey-blue visor eyes, small orange scarf (collar + hanging front tail + trailing
+   ribbon), compact white poncho cloak, stubby dark legs/boots, and a short silver leaf-blade
+   with an orange-wrapped hilt held forward.
+   Animations: idle, walk, run, jump (rise / apex / fall), attack (wind-up / swing / impact /
+   recovery, side / up / down), heavy, dash, Echo Pulse cast, charge, mend, hurt and death. */
 (function () {
   'use strict';
   const TLE = window.TLE, U = TLE.util, TAU = Math.PI * 2, Art = TLE.Art;
@@ -12,25 +12,27 @@
   const rr = S.rr;
 
   const P = {
-    out: '#06070e',
-    hair: '#f5f7ff', hairSh: '#c3cbdf', hairDk: '#8e99b5', hairDeep: '#5d6782',
-    face: '#0a0b13', faceLt: '#22242f', faceDk: '#030408',
-    eye: '#ff2438', eyeLt: '#ff7a5c', eyeHi: '#ffd9cf', eyeDk: '#7a0d18',
-    cloak: '#262836', cloakOuter: '#1a1c26', cloakSh: '#14151f', cloakDk: '#0d0e15',
-    crimson: '#b31226', crimsonLt: '#e0263a', crimsonHi: '#ff6a4d', crimsonDk: '#5f0813',
-    armor: '#3a2c30', armorLt: '#5d484f', armorDk: '#1d1518',
-    pants: '#242738', pantsLt: '#3d435e', pantsDk: '#131522',
-    boot: '#14151f', belt: '#4a3226', beltLt: '#6b4a34', buckle: '#c9a45c',
-    skin: '#7d5f4e',
-    blade: '#f2f5fc', bladeMid: '#c9d2e6', bladeSh: '#8d99b5',
+    out: '#0b1024',
+    cloak: '#f8faff', cloakSh: '#cfd8ec', cloakDk: '#a3afcd', cloakDeep: '#7d89ab',
+    face: '#1b2342', faceLt: '#2c3860', faceDk: '#111731',
+    visor: '#8794b3', visorLt: '#c6d1e8', visorDk: '#5d6a8c', pupil: '#0d1329',
+    orange: '#f68a1e', orangeLt: '#ffb347', orangeHi: '#ffd685', orangeDk: '#c05a10', orangeDeep: '#843a0a',
+    leg: '#2a3354', legLt: '#4d5c88', legDk: '#141a33',
+    blade: '#fdfeff', bladeMid: '#e2e9f7', bladeSh: '#aab7d4',
     steel: '#a7b1c6', steelLt: '#dde4f2', steelDk: '#5d687f',
-    grip: '#33261e', gripLt: '#63452e',
-    red: '#ff2438', redLt: '#ff7a5c', redDk: '#8f0d1d',
+    hilt: '#f28c24', hiltLt: '#ffc264', hiltDk: '#b4560f',
+    cyan: '#7fdcff', cyanLt: '#dff6ff', blue: '#3f9cff',
+    // legacy aliases kept harmless for shared helpers
+    hair: '#f8faff', hairSh: '#cfd8ec', hairDk: '#a3afcd', hairDeep: '#7d89ab',
+    eye: '#8794b3', eyeLt: '#c6d1e8', eyeHi: '#ffffff', eyeDk: '#5d6a8c',
+    cloakOuter: '#f8faff', crimson: '#f68a1e', crimsonLt: '#ffb347', crimsonHi: '#ffd685', crimsonDk: '#c05a10',
+    belt: '#f28c24', beltLt: '#ffc264', buckle: '#ffd36e', boot: '#141a33',
+    grip: '#f28c24', gripLt: '#ffc264',
   };
   const OUT = P.out;
   const DASH_T = (TLE.PLAYER && TLE.PLAYER.DASH_DUR) || 0.17;
   const CAST_T = 0.34;
-  const HEAD_Y = -28.5;
+  const HEAD_Y = -26.6;
 
   // ---------------- small helpers ----------------
   function poly(c, pts, fill, ol, lw) {
@@ -75,7 +77,7 @@
   function plusSpark(c, x, y, r, alpha) {
     if (alpha <= 0.01 || r <= 0.2) return;
     c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    c.strokeStyle = '#ff5a4d'; c.lineWidth = Math.max(2.2, r * 0.95); c.globalAlpha = Math.min(1, alpha) * 0.35;
+    c.strokeStyle = '#bfe9ff'; c.lineWidth = Math.max(2.2, r * 0.95); c.globalAlpha = Math.min(1, alpha) * 0.32;
     c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke();
     c.globalAlpha = Math.min(1, alpha); c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(1.1, r * 0.44);
     c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke();
@@ -104,34 +106,32 @@
   // (x, y) is the middle of the grip, ang = direction the blade points
   function drawSword(c, x, y, ang, o) {
     o = o || {};
-    const L = o.len || 21, glow = o.glow || 0, tip = 3.2 + L;
+    const L = o.len || 15.5, glow = o.glow || 0, tip = 3.0 + L;
     c.save(); c.translate(x, y); c.rotate(ang);
-    if (glow > 0.02) Art.glow(c, 8, 0, 11 + 8 * glow, '#ff3b46', 0.3 * Math.min(1.5, glow));
-    // pommel with a red gem
-    ell(c, -5.2, 0, 2.1, 2.1, P.steelLt, OUT, 1.3);
-    ell(c, -5.2, 0, 0.95, 0.95, P.eye);
-    // guard: swept steel wings
-    poly(c, [[1.2, -4.6], [2.9, -3.9], [3.4, 0], [2.9, 3.9], [1.2, 4.6], [2.0, 0]], P.steel, OUT, 1.3);
-    // grip: dark wrap
-    rr(c, -4.3, -1.5, 4.8, 3.0, 1.1); c.fillStyle = P.grip; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.25; c.stroke();
-    line(c, [[-3.2, -1.2], [-2.4, 1.2]], 1.0, P.gripLt); line(c, [[-1.6, -1.2], [-0.8, 1.2]], 1.0, P.gripLt); line(c, [[0.0, -1.2], [0.6, 0.4]], 1.0, P.belt);
-    // blade: straight double-edged, faint red runes along the fuller
-    const bg = c.createLinearGradient(3, -4, tip, 4); bg.addColorStop(0, P.blade); bg.addColorStop(0.55, P.bladeMid); bg.addColorStop(1, P.bladeSh);
+    if (glow > 0.02) Art.glow(c, 6, 0, 9 + 7 * glow, '#7fd4ff', 0.45 * Math.min(1.5, glow));
+    // pommel
+    ell(c, -4.4, 0, 1.9, 1.9, P.hiltLt, OUT, 1.3);
+    // guard: small steel wings around an orange heart
+    poly(c, [[1.3, -3.8], [3.0, -3.3], [3.4, 0], [3.0, 3.3], [1.3, 3.8], [2.0, 0]], '#dfe6f4', OUT, 1.3);
+    // grip: orange wrap
+    rr(c, -3.7, -1.4, 4.4, 2.8, 1.1); c.fillStyle = P.hilt; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.25; c.stroke();
+    line(c, [[-2.7, -1.1], [-1.9, 1.1]], 1.0, P.hiltLt); line(c, [[-1.2, -1.1], [-0.4, 1.1]], 1.0, P.hiltDk); line(c, [[0.2, -1.1], [0.7, 0.3]], 1.0, P.hiltLt);
+    // blade: short silver leaf-blade
+    const bg = c.createLinearGradient(3, -5, tip, 5); bg.addColorStop(0, P.blade); bg.addColorStop(0.55, P.blade); bg.addColorStop(1, P.bladeSh);
     c.beginPath();
-    c.moveTo(3.2, -1.45);
-    c.lineTo(3.2 + L * 0.82, -1.15);
-    c.quadraticCurveTo(tip + 0.9, -0.3, tip + 1.0, 0);
-    c.quadraticCurveTo(tip + 0.9, 0.35, 3.2 + L * 0.82, 1.2);
-    c.lineTo(3.2, 1.5);
+    c.moveTo(3.0, -1.8);
+    c.quadraticCurveTo(3.0 + L * 0.42, -3.0, tip, -0.25);
+    c.quadraticCurveTo(tip + 0.6, 0, tip, 0.3);
+    c.quadraticCurveTo(3.0 + L * 0.44, 3.1, 3.0, 1.9);
     c.closePath();
     c.fillStyle = bg; c.fill();
     c.strokeStyle = OUT; c.lineWidth = 1.5; c.lineJoin = 'round'; c.stroke();
-    line(c, [[4.4, -0.65], [3.2 + L * 0.8, -0.3]], 0.95, '#ffffff');
-    line(c, [[4.4, 0.7], [3.2 + L * 0.66, 0.55]], 0.85, P.bladeMid);
-    // subtle magical glow in the fuller (always faintly lit, stronger when charged)
-    const gl = 0.34 + Math.min(1, glow) * 0.75;
-    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = gl;
-    line(c, [[4.2, 0.05], [3.2 + L * 0.72, 0.08]], 1.25, '#ff3b46'); c.restore();
+    line(c, [[4.2, -0.95], [3.0 + L * 0.72, -0.8]], 0.95, '#ffffff');
+    line(c, [[4.2, 0.85], [3.0 + L * 0.58, 1.1]], 0.85, P.bladeMid);
+    if (glow > 0.02) {
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, glow);
+      line(c, [[3.6, 0.1], [tip - 0.8, 0]], 2.2, '#8fdcff'); c.restore();
+    }
     c.restore();
   }
 
@@ -140,113 +140,111 @@
     o = o || {};
     const sw = o.sw || 0, expr = o.expr || 'open', dy = o.dy || 0, dx = o.dx || 0, rot = o.rot || 0;
     c.save(); c.translate(dx, hy + dy); c.rotate(rot);
-    const bx = -sw * 1.6; // hair streams back with speed
-    // back hair mass: a crown of messy spikes
-    const spikes = [
-      [-8.6 + bx, 3.4], [-10.6 + bx, -2.6], [-7.4 + bx, -3.4], [-8.2 + bx, -8.6], [-4.2 + bx, -6.4],
-      [-3.4 + bx, -11.2], [0.2 + bx, -8.2], [2.6 + bx, -11.6], [4.8 + bx, -7.6], [8.2 + bx, -10.2],
-      [8.6 + bx, -5.6], [10.4 + bx, -6.8], [9.8 + bx, -1.8], [7.6 + bx, -0.6],
-    ];
-    c.beginPath();
-    c.moveTo(-8.6 + bx, 5.2);
-    for (let i = 0; i < spikes.length; i++) c.lineTo(spikes[i][0], spikes[i][1]);
-    c.lineTo(7.6 + bx, 4.2);
-    c.quadraticCurveTo(0, 7.4, -8.6 + bx, 5.2);
-    c.closePath();
-    c.fillStyle = P.hair; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.8; c.lineJoin = 'round'; c.stroke();
-    // shaded under-layer on the right / lower hair
-    poly(c, [[5.2 + bx, -6.8], [9.8 + bx, -1.8], [7.6 + bx, 4.2], [3.4 + bx, -1.4], [3.8 + bx, -4.6]], P.hairSh);
-    poly(c, [[-7.4 + bx, -3.4], [-10.6 + bx, -2.6], [-8.6 + bx, 5.2], [-5.0 + bx, 2.4]], P.hairSh);
-    // strand shading
-    line(c, [[-3.2 + bx, -9.6], [-2.2 + bx, -6.2], [-2.8 + bx, -3.4]], 1.0, P.hairDk);
-    line(c, [[3.4 + bx, -9.8], [2.8 + bx, -5.6], [3.8 + bx, -2.8]], 1.0, P.hairDk);
-    line(c, [[6.8 + bx, -7.4], [6.2 + bx, -3.6]], 0.9, P.hairDeep);
-    line(c, [[-6.2 + bx, -6.4], [-6.8 + bx, -2.6]], 0.9, P.hairDk);
-    // shadowed face
-    ell(c, 2.3, 2.2, 6.5, 6.1, P.face, OUT, 1.6);
-    const vg = c.createRadialGradient(5.2, 0.4, 0.6, 4.0, 2.6, 6.8);
+    // two pointed hood tufts (sweep back when running / dashing / falling)
+    poly(c, [[-5.8, -5.2], [-10.2 - sw * 2.6, -10.6 - sw * 0.5], [-6.6 + sw * 0.3, -6.8], [-4.2, -8.8]], P.cloak, OUT, 1.8);
+    poly(c, [[4.6, -6.6], [8.8 - sw * 1.8, -11.4 - sw * 0.4], [8.4 + sw * 0.2, -6.2], [6.2, -9.0]], P.cloak, OUT, 1.8);
+    poly(c, [[-6.4, -6.6], [-8.6 - sw * 1.8, -9.9], [-6.6, -7.4]], P.cloakSh);
+    poly(c, [[6.6, -7.2], [8.1 - sw * 1.1, -10.0], [7.7, -6.9]], P.cloakSh);
+    // round white hood
+    ell(c, 0, 0, 9.9, 9.3, P.cloak, null);
+    c.save(); c.beginPath(); c.ellipse(0, 0, 9.9, 9.3, 0, 0, TAU); c.clip();
+    ell(c, -3.4, 6.2, 10.4, 6.2, P.cloakSh, null, 0, -0.42);
+    ell(c, -6.6, -1.2, 5.0, 8.6, U.hexA(P.cloak, 0.8), null, 0, -0.15);
+    c.restore();
+    ell(c, 0, 0, 9.9, 9.3, null, OUT, 2.0);
+    // soft white rim highlight (upper-left)
+    c.save(); c.globalAlpha = 0.85; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.lineCap = 'round';
+    c.beginPath(); c.ellipse(0, 0, 7.8, 7.2, 0, Math.PI * 1.06, Math.PI * 1.5); c.stroke(); c.restore();
+    // dark face opening
+    ell(c, 2.7, 1.1, 6.5, 6.0, P.face, OUT, 1.6);
+    const vg = c.createRadialGradient(5.4, -0.2, 0.6, 4.2, 1.4, 6.6);
     vg.addColorStop(0, P.faceLt); vg.addColorStop(0.6, P.face); vg.addColorStop(1, P.faceDk);
-    c.save(); c.beginPath(); c.ellipse(2.3, 2.2, 5.5, 5.1, 0, 0, TAU); c.fillStyle = vg; c.fill(); c.restore();
-    // fringe: white spikes hanging over the forehead
-    poly(c, [[-3.4 + bx, -3.8], [-1.6 + bx, -0.4], [-0.4 + bx, -4.2]], P.hair, OUT, 1.2);
-    poly(c, [[0.6 + bx, -4.6], [2.6 + bx, -0.8], [4.0 + bx, -4.4]], P.hair, OUT, 1.2);
-    poly(c, [[4.8 + bx, -4.2], [6.8 + bx, -0.6], [7.6 + bx, -3.4]], P.hair, OUT, 1.2);
-    // glowing red eyes
+    c.save(); c.beginPath(); c.ellipse(2.7, 1.1, 5.5, 5.0, 0, 0, TAU); c.fillStyle = vg; c.fill(); c.restore();
+    // pale grey-blue visor eyes
     if (expr === 'closed' || expr === 'dead') {
-      line(c, [[-0.9, 2.6], [0.6, 3.2], [2.0, 2.5]], 1.3, P.eyeDk);
-      line(c, [[3.3, 2.8], [5.0, 3.4], [6.7, 2.6]], 1.4, P.eyeDk);
+      line(c, [[-0.9, 2.2], [0.5, 2.9], [1.9, 2.2]], 1.35, P.visor);
+      line(c, [[3.4, 2.4], [5.0, 3.1], [6.6, 2.3]], 1.45, P.visorLt);
     } else if (expr === 'hurt') {
-      line(c, [[-1.2, 0.8], [1.2, 2.2], [-1.2, 3.6]], 1.5, P.eye);
-      line(c, [[7.2, 0.7], [4.8, 2.2], [7.2, 3.7]], 1.6, P.eyeLt);
+      line(c, [[-1.2, 0.2], [0.9, 1.5], [-1.2, 2.8]], 1.4, P.visor);
+      line(c, [[7.0, 0.1], [4.7, 1.5], [7.0, 2.9]], 1.55, P.visorLt);
     } else {
       const fierce = expr === 'fierce';
-      const eyF = fierce ? 0.85 : 1.05, eyN = fierce ? 1.05 : 1.3;
-      Art.glow(c, 0.3, 2.3, 5.5, '#ff2438', 0.34);
-      Art.glow(c, 5.0, 2.4, 7.0, '#ff2438', 0.42);
-      ell(c, 0.3, 2.3, 1.55, eyF, P.eye, '#2a050b', 0.7, fierce ? -0.22 : -0.08);
-      ell(c, 0.25, 2.35, 0.7, eyF * 0.45, P.eyeHi);
-      ell(c, 5.0, 2.4, 2.2, eyN, P.eye, '#2a050b', 0.7, fierce ? -0.22 : -0.08);
-      ell(c, 5.1, 2.45, 1.25, eyN * 0.5, P.eyeLt);
-      ell(c, 4.55, 1.6, 0.55, 0.4, '#ffffff');
+      const eyF = fierce ? 1.55 : 2.55, eyN = fierce ? 1.95 : 3.15;
+      // far eye
+      ell(c, 0.15, 1.25, 1.5, eyF, P.visor, '#0f152e', 0.85, 0.08);
+      ell(c, 0.2, 1.45, 0.5, fierce ? 0.8 : 1.05, P.pupil); ell(c, 0.42, 0.3, 0.42, 0.55, '#ffffff');
+      // near eye
+      ell(c, 4.95, 1.3, 2.15, eyN, P.visorLt, '#0f152e', 0.9, 0.08);
+      c.save(); c.beginPath(); c.ellipse(4.95, 1.3, 2.15, eyN, 0.08, 0, TAU); c.clip();
+      ell(c, 5.3, 2.7, 1.7, 1.9, P.visor, null, 0, 0.1);
+      c.restore();
+      ell(c, 5.15, 1.55, 0.62, fierce ? 0.95 : 1.35, P.pupil); ell(c, 4.25, -0.25, 0.62, 1.0, '#ffffff');
+      if (fierce) {
+        line(c, [[1.4, -1.5], [7.3, 0.05]], 2.0, P.face, false);
+        line(c, [[-1.7, -0.9], [1.6, 0.0]], 1.7, P.face, false);
+      }
     }
-    // side locks framing the face (flutter back with speed)
-    poly(c, [[-5.6 + bx, -2.2], [-7.2 + bx - sw * 1.2, 3.4], [-4.6 + bx, 4.6]], P.hair, OUT, 1.3);
-    poly(c, [[7.8 + bx, -1.6], [8.6 + bx - sw * 0.8, 3.8], [6.6 + bx, 2.6]], P.hairSh, OUT, 1.3);
+    // hood brow shadow across the top of the face opening
+    c.save(); c.beginPath(); c.ellipse(2.7, 1.1, 6.5, 6.0, 0, 0, TAU); c.clip();
+    ell(c, 1.8, -5.8, 8.6, 2.6, U.hexA(OUT, 0.38), null, 0, -0.08);
+    c.restore();
     c.restore();
   }
 
-  // ---------------- cloak: long black hooded cloak, crimson lining streaming behind ----------------
-  function cloakBackPath(c, q) {
-    const fl = q.flow || 0, lf = q.lift || 0;
+  // ---------------- cloak body: compact white poncho from neck to thighs ----------------
+  function cloakPath(c, q) {
+    const fl = q.flow || 0, lf = q.lift || 0, ff = (q.frontFlow || 0) * 0.45;
     c.beginPath();
-    c.moveTo(-4.6, -22.6);
-    c.quadraticCurveTo(-8.6 - fl * 1.5, -16 - lf * 0.7, -9.4 - fl * 1.7, -6.2 - lf);
-    // torn jagged hem
-    c.lineTo(-11.8 - fl * 1.9, -2.6 - lf * 0.9);
-    c.lineTo(-9.2 - fl * 1.4, -3.2 - lf * 0.6);
-    c.lineTo(-7.6 - fl * 1.1, -1.2 - lf * 0.35);
-    c.lineTo(-5.4 - fl * 0.8, -3.4 - lf * 0.5);
-    c.lineTo(-3.4 - fl * 0.5, -1.8 - lf * 0.3);
-    c.quadraticCurveTo(-2.2, -6, -2.8, -12);
-    c.quadraticCurveTo(-3.4, -18, -4.6, -22.6);
+    c.moveTo(-4.8, -20.2);
+    c.quadraticCurveTo(-9.6 - fl * 1.25, -12.8 - lf * 0.55, -8.3 - fl, -6.4 - lf);
+    c.quadraticCurveTo(-8.0 - fl, -4.6 - lf * 0.8, -5.2 - fl * 0.5, -5.0 - lf * 0.5);
+    c.lineTo(5.6 + ff * 0.6, -5.3);
+    c.quadraticCurveTo(8.3 + ff, -5.4, 8.3 + ff, -7.0);
+    c.quadraticCurveTo(7.6 + ff * 0.4, -13.2, 4.8, -20.2);
     c.closePath();
   }
   function drawCloak(c, q, t) {
-    const fl = q.flow || 0, lf = q.lift || 0, ff = q.frontFlow || 0;
-    // back panel (outer darkness)
-    cloakBackPath(c, q); c.fillStyle = P.cloakOuter; c.fill();
-    c.save(); cloakBackPath(c, q); c.clip();
-    // crimson lining: a band along the back edge and under the hem
-    c.beginPath();
-    c.moveTo(-3.4, -23);
-    c.quadraticCurveTo(-9.4 - fl * 1.5, -16 - lf * 0.7, -9.8 - fl * 1.7, -6.4 - lf);
-    c.lineTo(-11.8 - fl * 1.9, -2.6 - lf * 0.9);
-    c.lineTo(-7.0 - fl * 1.0, -3.6 - lf * 0.55);
-    c.quadraticCurveTo(-8.0 - fl * 1.2, -12, -5.0 - fl * 0.7, -16);
-    c.quadraticCurveTo(-3.8, -20, -3.4, -23);
-    c.closePath(); c.fillStyle = P.crimsonDk; c.fill();
-    c.beginPath();
-    c.moveTo(-2.2, -14); c.lineTo(-14 - fl * 1.9, -3.4 - lf * 0.7); c.lineTo(-13 - fl * 1.9, -1.2 - lf * 0.8);
-    c.lineTo(-5.4 - fl * 0.8, -3.4 - lf * 0.5); c.lineTo(-3.4 - fl * 0.5, -1.8 - lf * 0.3);
-    c.quadraticCurveTo(-2.4, -6, -2.2, -14);
-    c.closePath(); c.fillStyle = P.crimson; c.fill();
-    // folds in the dark cloth
-    line(c, [[-4.6, -19], [-6.4 - fl * 0.9, -12], [-6.0 - fl * 0.8, -6]], 1.1, P.cloakSh);
-    line(c, [[-3.4, -10], [-3.8 - fl * 0.5, -6.4]], 1.0, U.hexA(P.crimsonHi, 0.55));
+    const fl = q.flow || 0, lf = q.lift || 0, ff = (q.frontFlow || 0) * 0.45;
+    cloakPath(c, q); c.fillStyle = P.cloak; c.fill();
+    c.save(); cloakPath(c, q); c.clip();
+    // lower hem shade band
+    c.beginPath(); c.moveTo(-20, -2); c.lineTo(14, -2); c.lineTo(14, -7.6);
+    c.quadraticCurveTo(1.5, -4.3, -20 - fl, -9.2 - lf * 0.45); c.closePath(); c.fillStyle = P.cloakSh; c.fill();
+    // back edge shade
+    c.beginPath(); c.moveTo(-5.4, -21);
+    c.quadraticCurveTo(-11.2 - fl * 1.25, -13.2 - lf * 0.55, -10.4 - fl, -5.4 - lf);
+    c.lineTo(-6.4 - fl * 0.7, -5.0 - lf * 0.6);
+    c.quadraticCurveTo(-8.4 - fl * 0.8, -12.4 - lf * 0.5, -2.4, -21);
+    c.closePath(); c.fillStyle = P.cloakDk; c.fill();
+    // folds
+    line(c, [[-3.6, -6.8], [-2.6, -9.6], [-1.8, -11.2]], 1.0, U.hexA(P.cloakDeep, 0.5));
+    line(c, [[2.6, -11.4], [2.0, -8.6], [2.6, -6.6]], 1.0, U.hexA(P.cloakDeep, 0.42));
+    // bright front edge
+    line(c, [[7.8 + ff, -8.2], [6.6 + ff * 0.5, -13.0], [4.6, -18.6]], 1.1, '#ffffff');
     c.restore();
-    cloakBackPath(c, q); c.strokeStyle = OUT; c.lineWidth = 1.9; c.lineJoin = 'round'; c.stroke();
-    // front flap: crimson lining spilling over the right thigh
-    const fx1 = 3.4 + ff * 0.5, fx2 = 7.6 + ff * 1.6;
+    cloakPath(c, q); c.strokeStyle = OUT; c.lineWidth = 2.0; c.lineJoin = 'round'; c.stroke();
+  }
+
+  // ---------------- orange scarf: neck collar + hanging front tail ----------------
+  function drawScarfFront(c, q, t) {
+    const swy = q.tailSway || 0, wind = q.tailWind || 0;
+    const len = 9.4 + Math.abs(wind) * 0.5, sway = swy * 0.8 + Math.sin(t * 3.1) * 0.3;
+    const ty = -17.6 + len;
     c.beginPath();
-    c.moveTo(1.8, -21.6);
-    c.quadraticCurveTo(fx2, -17, fx2 - 0.6, -10.5 - lf * 0.3 + ff * 0.4);
-    c.lineTo(fx2 - 2.2, -8.2 - lf * 0.3);
-    c.lineTo(fx1 + 0.6, -9.8 - lf * 0.2);
-    c.lineTo(fx1, -17.5);
-    c.closePath();
-    c.fillStyle = P.crimson; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.7; c.lineJoin = 'round'; c.stroke();
-    line(c, [[fx2 - 1.1, -16.5], [fx2 - 1.5, -11]], 1.0, P.crimsonHi);
-    line(c, [[fx1 + 1.2, -18], [fx1 + 1.0, -12]], 1.0, P.crimsonDk);
+    c.moveTo(0.8, -18.4); c.lineTo(3.9, -18.2);
+    c.quadraticCurveTo(4.4 + wind * 0.45 + sway * 0.35, -18.2 + len * 0.55, 3.6 + wind * 0.8 + sway - 0.4, ty);
+    c.lineTo(1.4 + wind * 0.8 + sway - 0.4, ty - 1.1);
+    c.quadraticCurveTo(0.7 + wind * 0.35 + sway * 0.3, -18.2 + len * 0.5, 0.8, -18.4);
+    c.closePath(); c.fillStyle = P.orange; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.55; c.lineJoin = 'round'; c.stroke();
+    line(c, [[3.1, -17.0], [3.2 + wind * 0.4 + sway * 0.4, -18.2 + len * 0.6], [3.0 + wind * 0.75 + sway, ty - 1.5]], 1.05, P.orangeLt);
+    line(c, [[1.6, -17.2], [1.8 + wind * 0.3 + sway * 0.3, -18.2 + len * 0.55]], 0.9, P.orangeDk);
+    // collar wrapped under the chin
+    c.beginPath();
+    c.moveTo(-5.4, -18.8); c.quadraticCurveTo(0.4, -15.6, 6.4, -18.3);
+    c.quadraticCurveTo(6.9, -16.4, 5.8, -15.0); c.quadraticCurveTo(0.2, -13.4, -4.8, -16.2);
+    c.closePath(); c.fillStyle = P.orange; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.65; c.lineJoin = 'round'; c.stroke();
+    line(c, [[-3.4, -17.2], [0.4, -15.3], [4.6, -16.9]], 1.05, P.orangeLt);
+    line(c, [[-3.6, -16.2], [0.1, -14.5], [2.8, -15.2]], 0.95, P.orangeDk);
   }
 
   // ---------------- torso: dark leather armor, high collar, belt with buckle ----------------
@@ -290,15 +288,10 @@
 
   // ---------------- legs, boots & arms ----------------
   function drawLeg(c, hip, foot, front) {
-    const col = front ? P.pants : P.pantsDk;
-    limb(c, [hip, foot], 4.0, col);
-    line(c, [[mix(hip[0], foot[0], 0.3) - 1.1, mix(hip[1], foot[1], 0.3)], [mix(hip[0], foot[0], 0.72) - 0.8, mix(hip[1], foot[1], 0.72) - 0.2]], 0.95, front ? P.pantsLt : U.hexA(P.pantsLt, 0.45));
-    // torn strap above the boot
-    const bx = foot[0], by = foot[1];
-    line(c, [[bx - 2.1, by + 2.6], [bx + 1.4, by + 2.2]], 1.5, front ? P.crimson : P.crimsonDk);
-    // heavy boot with a forward toe
-    poly(c, [[bx - 2.2, by + 3.1], [bx + 1.6, by + 3.0], [bx + 3.1, by + 1.5], [bx + 3.2, by + 0.2], [bx - 2.2, by + 0.4]], P.boot, OUT, 1.5);
-    line(c, [[bx - 1.2, by + 1.2], [bx + 2.2, by + 1.0]], 0.9, P.steelDk);
+    const col = front ? P.leg : P.legDk;
+    limb(c, [hip, foot], 3.7, col);
+    line(c, [[mix(hip[0], foot[0], 0.35) - 0.9, mix(hip[1], foot[1], 0.35)], [mix(hip[0], foot[0], 0.78) - 0.7, mix(hip[1], foot[1], 0.78) - 0.1]], 0.9, front ? P.legLt : U.hexA(P.legLt, 0.5));
+    ell(c, foot[0] + 0.35, foot[1] + 0.35, 2.45, 1.75, col, OUT, 1.6, 0.08);
   }
   function drawArmBack(c, q) {
     // empty glove hanging at the left side
@@ -306,18 +299,14 @@
     ell(c, -5.4, -11.6, 1.9, 2.1, P.grip, OUT, 1.4);
   }
   function drawArmSword(c, q, t) {
-    const sh = [4.3, -20.6];
+    const sh = [3.2, -15.4];
     const ca = Math.cos(q.sa), sa = Math.sin(q.sa);
-    const hand = [q.gx - ca * 0.8, q.gy - sa * 0.8];
-    // steel pauldron
-    ell(c, sh[0], sh[1], 3.5, 3.0, P.steelDk, OUT, 1.5, -0.3);
-    ell(c, sh[0] - 0.6, sh[1] - 0.8, 1.7, 1.3, P.steel, null, 0, -0.3);
-    // armoured sleeve to the glove
-    limb(c, [sh, [mix(sh[0], hand[0], 0.55) + 0.8, mix(sh[1], hand[1], 0.55) + 1.0], hand], 3.6, P.armor);
-    line(c, [[mix(sh[0], hand[0], 0.3), mix(sh[1], hand[1], 0.3) + 1.4], [mix(sh[0], hand[0], 0.62) + 0.6, mix(sh[1], hand[1], 0.62) + 1.8]], 0.9, P.crimsonDk);
-    // glove
-    ell(c, hand[0], hand[1], 2.3, 2.3, P.belt, OUT, 1.5);
-    ell(c, hand[0] - 0.3, hand[1] - 0.4, 1.15, 1.1, P.beltLt);
+    const hand = [q.gx - ca * 0.6, q.gy - sa * 0.6];
+    // white sleeve: shoulder -> slightly bent elbow -> hand
+    limb(c, [sh, [mix(sh[0], hand[0], 0.55) + 0.9, mix(sh[1], hand[1], 0.55) + 0.9], hand], 3.8, P.cloak);
+    // hand (white mitten)
+    ell(c, hand[0], hand[1], 2.45, 2.45, P.cloakSh, OUT, 1.6);
+    ell(c, hand[0] - 0.3, hand[1] - 0.4, 1.3, 1.2, P.cloak);
     drawSword(c, q.gx, q.gy, q.sa, { glow: q.saLume || 0 });
   }
 
@@ -326,10 +315,9 @@
     drawLeg(c, q.hipB, q.footB, false);
     drawLeg(c, q.hipF, q.footF, true);
     c.save();
-    c.translate(0, -10.5); c.rotate(q.tilt || 0); c.translate(0, 10.5 + (q.bob || 0));
+    c.translate(0, -9.5); c.rotate(q.tilt || 0); c.translate(0, 9.5 + (q.bob || 0));
     drawCloak(c, q, t);
-    drawArmBack(c, q);
-    drawTorso(c, q, t);
+    drawScarfFront(c, q, t);
     drawHead(c, HEAD_Y, { dx: 0.6 + (q.headDx || 0), dy: q.headDy || 0, rot: q.headRot || 0, sw: q.sw || 0, expr: q.expr || 'open' });
     drawArmSword(c, q, t);
     c.restore();
@@ -340,8 +328,8 @@
     return {
       bob: 0, tilt: 0, headDx: 0, headDy: 0, headRot: 0, sw: 0,
       flow: 1.1, lift: 0.3, frontFlow: 0, tailSway: 0, tailWind: 0,
-      hipF: [2.4, -8.8], hipB: [-2.3, -8.8], footF: [2.9, -1.7], footB: [-2.7, -1.7],
-      gx: 8.5, gy: -12.9, sa: 0.42, saLume: 0, expr: 'open', fx: null,
+      hipF: [2.4, -8.3], hipB: [-2.3, -8.3], footF: [2.6, -1.9], footB: [-2.5, -1.9],
+      gx: 7.7, gy: -11.4, sa: 0.17, saLume: 0, expr: 'open', fx: null,
     };
   }
   function blend(a, b, k) {
@@ -367,11 +355,11 @@
     q.lift = 0.35 + Math.sin(t * 1.9 + 0.6) * 0.15;
     q.tailSway = Math.sin(t * 2.1) * 0.9;
     q.sw = 0.12 + Math.sin(t * 1.7) * 0.08;
-    q.gx = 8.5; q.gy = -12.9 + b * 0.4; q.sa = 0.42 + Math.sin(t * 2.3) * 0.04;
+    q.gx = 7.7; q.gy = -11.4 + b * 0.5; q.sa = 0.17 + Math.sin(t * 2.3) * 0.04;
     if (p.charging) {
       // braces and raises the glowing blade while Bellbreaker charges
       const need = p.chargeNeed || 0.42, frac = U.clamp((p.chargeT || 0) / need, 0, 1), ready = frac >= 1;
-      q.bob = 1.0; q.tilt = 0.06; q.gx = 9.0; q.gy = -15.5 - frac * 4.0; q.sa = -0.5 - frac * 0.45 + (ready ? Math.sin(t * 42) * 0.035 : 0);
+      q.bob = 1.1; q.tilt = 0.05; q.gx = 8.6; q.gy = -14.2 - frac * 3.4; q.sa = -0.62 - frac * 0.42 + (ready ? Math.sin(t * 42) * 0.035 : 0);
       q.expr = ready ? 'fierce' : 'open'; q.saLume = 0.4 + frac * 0.9; q.flow = 1.8; q.tailWind = -0.5; q.sw = 0.3;
       q.footF = [3.5, -1.7]; q.footB = [-3.3, -1.7];
     }
@@ -387,7 +375,7 @@
     q.footB = [-1.1 - 4.3 * s, -1.7 - Math.max(0, -cs) * 1.9];
     q.flow = 1.6 + b2 * 0.6; q.lift = 0.6 + b2 * 0.4;
     q.tailSway = Math.sin(w * 2 - 0.6) * 1.2; q.tailWind = -0.5 + b2 * 0.25; q.sw = 0.25;
-    q.gx = 8.6; q.gy = -13.0 + b2 * 0.5; q.sa = 0.4 + b2 * 0.05;
+    q.gx = 7.8; q.gy = -11.5 + b2 * 0.55; q.sa = 0.14 + b2 * 0.05;
     q.headDy = b2 * 0.25; q.headRot = -0.015;
     return q;
   }
@@ -403,7 +391,7 @@
     q.flow = 4.8 + b2 * 0.9; q.lift = 2.1 + Math.sin(w * 2 + 0.7) * 0.8;
     q.frontFlow = 0.7;
     q.tailSway = -0.4 + b2 * 0.5; q.tailWind = -1.6; q.sw = 0.85;
-    q.gx = 9.0; q.gy = -13.2 + b2 * 0.7; q.sa = 0.2 + b2 * 0.05;
+    q.gx = 8.5; q.gy = -12.1 + b2 * 0.75; q.sa = 0.05 + b2 * 0.05;
     q.headDy = -0.2 + b2 * 0.25; q.headDx = 0.5; q.headRot = -0.05; q.expr = 'fierce';
     return q;
   }
@@ -414,7 +402,7 @@
     if (kind === 'rise') {
       q.tilt = -0.05; q.bob = -0.2; q.footF = [3.8, -5.2]; q.footB = [-2.8, -4.6];
       q.flow = 1.9; q.lift = 2.7; q.tailWind = -1.0; q.tailSway = 0.3; q.sw = 0.35;
-      q.gx = 9.2; q.gy = -17.2; q.sa = -0.25; q.headRot = -0.06; q.headDy = -0.3;
+      q.gx = 8.9; q.gy = -16.4; q.sa = -0.42; q.headRot = -0.06; q.headDy = -0.3;
     } else if (kind === 'apex') {
       q.tilt = 0.02; q.bob = 0.2; q.footF = [3.1, -4.9]; q.footB = [-3.4, -4.0];
       q.flow = 2.8; q.lift = 3.1; q.tailWind = -1.2; q.tailSway = 0.2; q.sw = 0.25;
@@ -441,7 +429,7 @@
     q.footF = [5.2, -3.2 - pulse * 0.8]; q.footB = [-5.4, -3.6 - pulse * 0.6];
     q.flow = 6.0 + pulse * 1.6; q.lift = 3.2 + pulse * 0.8; q.frontFlow = 1.0;
     q.tailWind = -3.2; q.tailSway = -0.4; q.sw = 1.4;
-    q.gx = 9.6; q.gy = -12.2 - pulse * 0.8; q.sa = 0.55 - pulse * 0.05; q.saLume = 0.65;
+    q.gx = 9.2; q.gy = -13.4 - pulse * 0.8; q.sa = -0.1 - pulse * 0.06; q.saLume = 0.5;
     q.headRot = -0.16; q.headDx = 0.9; q.headDy = 0.3; q.expr = 'fierce';
     q.fx = { dash: true, k: k };
     return q;
@@ -502,7 +490,7 @@
     const push = Math.sin(Math.min(1, k * 1.6) * Math.PI);
     q.tilt = -0.05; q.bob = -0.2 + push * 0.6;
     q.footF = [3.9, -1.7]; q.footB = [-3.8, -1.7]; q.flow = 2.4 + push * 0.8; q.lift = 1.5 + push * 0.5;
-    q.gx = 7.0; q.gy = -28.5 - push * 0.6; q.sa = -1.04 - 0.08 * push; q.saLume = 1.0;
+    q.gx = 6.6; q.gy = -27.6 - push * 0.6; q.sa = -1.04 - 0.08 * push; q.saLume = 1.0;
     q.headRot = -0.06; q.headDy = 0.15; q.tailWind = -1.2; q.tailSway = 0.6; q.sw = 0.6; q.expr = 'fierce';
     q.fx = { cast: true, k: k };
     return q;
@@ -516,7 +504,7 @@
     q.footF = [3.8 + 1.2 * a, -1.7 - 2.2 * a]; q.footB = [-3.6 - 1.4 * a, -1.7 - 0.7 * a];
     q.flow = 2.0 + 3.0 * a; q.lift = 1.1 + 2.0 * a; q.tailWind = -2.2 * a; q.tailSway = 0.4; q.sw = 1.0 * a;
     q.headRot = -0.3 * a; q.headDx = -0.7 * a; q.headDy = -0.5 * a; q.expr = a > 0.15 ? 'hurt' : 'open';
-    q.gx = 8.2 + 1.8 * a; q.gy = -12.5 - 3.4 * a; q.sa = 0.4 - 0.9 * a;
+    q.gx = 7.6 + 1.8 * a; q.gy = -11.3 - 3.4 * a; q.sa = 0.17 - 0.8 * a;
     q.fx = { hurt: true, k: k };
     return q;
   }
@@ -528,7 +516,7 @@
   // Dash: crimson speed streaks streaming behind + dark-red afterimages
   function drawDashFx(c, q, t) {
     const k = q.fx.k;
-    if (k < 0.34) Art.glow(c, 5, -18, 28, '#ff3b46', 0.4 * (1 - k / 0.34));
+    if (k < 0.34) Art.glow(c, 5, -18, 28, '#8fd8ff', 0.42 * (1 - k / 0.34));
     c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     for (let i = 0; i < 8; i++) {
       const seed = ((i * 37) % 11) / 11;
@@ -537,7 +525,7 @@
       const len = 16 + ((i * 13) % 4) * 6 + (i > 4 ? 8 : 0);
       const x1 = -9 - ph * 12 - (i % 3) * 2 - seed * 5, x0 = x1 - len;
       const a = Math.sin(Math.min(1, ph * 1.15) * Math.PI) * (0.7 + 0.18 * ((i * 5) % 3)) * (1 - k * 0.3);
-      c.strokeStyle = i % 3 === 0 ? '#ffb0a0' : (i % 3 === 1 ? '#ff3b46' : '#c11222');
+      c.strokeStyle = i % 3 === 0 ? '#e8f9ff' : (i % 3 === 1 ? '#7fd6ff' : '#49a9ff');
       c.globalAlpha = clamp01(a); c.lineWidth = i % 3 === 0 ? 1.9 : 2.8;
       c.beginPath(); c.moveTo(x0, yy); c.lineTo(x1, yy); c.stroke();
     }
@@ -546,7 +534,7 @@
     c.save(); c.globalCompositeOperation = 'lighter';
     for (let i = 1; i <= 2; i++) {
       const gx = -i * 9 - k * 6, a = (0.24 - i * 0.07) * Math.sin(Math.min(1, k * 1.3 + 0.15) * Math.PI);
-      c.globalAlpha = Math.max(0, a); c.fillStyle = '#ff5a4d';
+      c.globalAlpha = Math.max(0, a); c.fillStyle = '#9fe2ff';
       c.beginPath(); c.ellipse(gx - 5, -27, 8.4, 6.0, 0, 0, TAU); c.fill();
       c.beginPath(); c.ellipse(gx - 1, -12, 6.2, 4.8, 0, 0, TAU); c.fill();
     }
@@ -560,7 +548,7 @@
     plusSpark(c, -10.5 - out * 3, -36 - out * 2.5, 3.2 * (0.7 + 0.5 * env), env * 0.95);
     plusSpark(c, 9.5 + out * 2.5, -40.5 - out * 2.5, 2.8 * (0.7 + 0.5 * env), env * 0.9);
     plusSpark(c, 13.5 + out * 2, -30.5 - out * 3.5, 1.9, env * 0.6 * (1 - k));
-    star4(c, -12 - out * 4, -30 - out * 3, 6.5 * env, '#ff5a4d', env * 0.8, 0.18);
+    star4(c, -12 - out * 4, -30 - out * 3, 6.5 * env, '#9fe2ff', env * 0.8, 0.18);
   }
 
   // Attack: the great crimson crescent from the sheet, with a white-hot cutting edge
@@ -581,23 +569,23 @@
     const tl = tail * clamp01(ext * 1.4 + 0.1, 0.18, 1);
     const aTail = ah - sgn * tl, aMid = ah - sgn * tl * 0.82, aHot = ah - sgn * tl * 0.55;
     // deep crimson halo behind
-    arcCrescent(c, cx, cy, r, aTail, ah, heavy ? 20 : 15, '#a11222', 0.62 * env, heavy ? 5 : 3.4);
-    // main crimson crescent
-    arcCrescent(c, cx, cy, r, aMid, ah, heavy ? 14 : 10.5, '#e01a2e', 1.0 * env, heavy ? 5.5 : 3.8);
-    // white-hot cutting edge
-    arcCrescent(c, cx, cy, r + (heavy ? 2.2 : 1.5), aHot, ah, heavy ? 5.2 : 3.6, '#ffe2da', 0.95 * env, 0);
+    arcCrescent(c, cx, cy, r, aTail, ah, heavy ? 20 : 15, '#8fd4ff', 0.5 * env, heavy ? 5 : 3.4);
+    // main white crescent
+    arcCrescent(c, cx, cy, r, aMid, ah, heavy ? 14 : 10.5, '#ffffff', 0.98 * env, heavy ? 5.5 : 3.8);
+    // hot core streak near the outer edge
+    arcCrescent(c, cx, cy, r + (heavy ? 2.2 : 1.5), aHot, ah, heavy ? 5.2 : 3.6, '#e8f8ff', 0.92 * env, 0);
     if (heavy) {
       // lagging inner echoes
-      arcCrescent(c, cx, cy, r - 7.5, ah - sgn * tl * 1.08, ah - sgn * tl * 0.34, 8, '#c11222', 0.68 * env, 2.5);
-      arcCrescent(c, cx, cy, r - 12.5, ah - sgn * tl * 0.8, ah - sgn * tl * 0.12, 4.2, '#ff8a70', 0.6 * env, 0);
+      arcCrescent(c, cx, cy, r - 7.5, ah - sgn * tl * 1.08, ah - sgn * tl * 0.34, 8, '#5fb8ff', 0.65 * env, 2.5);
+      arcCrescent(c, cx, cy, r - 12.5, ah - sgn * tl * 0.8, ah - sgn * tl * 0.12, 4.2, '#bfeeff', 0.58 * env, 0);
     }
     // tip star + travelling embers
     const tx = cx + Math.cos(ah) * (r + 1), ty = cy + Math.sin(ah) * (r + 1);
-    star4(c, tx, ty, heavy ? 12.5 : 9, '#ff5a4d', 0.65 * env, 0.2);
+    star4(c, tx, ty, heavy ? 12.5 : 9, '#9fe2ff', 0.65 * env, 0.2);
     star4(c, tx, ty, heavy ? 8.5 : 6.2, '#ffffff', 0.9 * env, 0.24);
     for (let i = 0; i < 4; i++) {
       const fk = (i + 1) / 5, a = ah - sgn * tail * fk * clamp01(ext * 1.4), rr2 = r - 2 - (i % 2) * 3.5 + Math.sin(i * 2.3) * 1.5;
-      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = env * (0.85 - fk * 0.5); c.fillStyle = i % 2 ? '#ffffff' : '#ff8a70';
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = env * (0.85 - fk * 0.5); c.fillStyle = i % 2 ? '#ffffff' : '#a9e4ff';
       c.beginPath(); c.arc(cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2, 1.9 - fk * 0.8, 0, TAU); c.fill(); c.restore();
     }
   }
@@ -608,31 +596,31 @@
     if (env <= 0.01) return;
     const arc = Math.sin(k * Math.PI);
     const ox = 16.2 + arc * 1.6, oy = -25.4 - arc * 1.2;
-    Art.glow(c, ox, oy, 22 + 15 * env, '#ff2438', 0.5 * env);
+    Art.glow(c, ox, oy, 22 + 15 * env, '#3f9cff', 0.55 * env);
     c.save(); c.globalCompositeOperation = 'lighter';
     const bh = 30 + 22 * env, bw = 2.0 + 2.0 * env;
     let lg = c.createLinearGradient(ox - bw, oy, ox + bw, oy);
-    lg.addColorStop(0, 'rgba(255,80,70,0)'); lg.addColorStop(0.5, `rgba(255,205,195,${0.85 * env})`); lg.addColorStop(1, 'rgba(255,80,70,0)');
+    lg.addColorStop(0, 'rgba(90,170,255,0)'); lg.addColorStop(0.5, `rgba(205,240,255,${0.85 * env})`); lg.addColorStop(1, 'rgba(90,170,255,0)');
     c.fillStyle = lg; c.beginPath(); c.moveTo(ox, oy - bh); c.lineTo(ox + bw, oy); c.lineTo(ox, oy + bh * 0.75); c.lineTo(ox - bw, oy); c.closePath(); c.fill();
     const hw = 12 + 12 * env, hh = 1.3 + 1.6 * env;
     lg = c.createLinearGradient(ox - hw, oy, ox + hw, oy);
-    lg.addColorStop(0, 'rgba(255,80,70,0)'); lg.addColorStop(0.5, `rgba(255,220,210,${0.8 * env})`); lg.addColorStop(1, 'rgba(255,80,70,0)');
+    lg.addColorStop(0, 'rgba(90,170,255,0)'); lg.addColorStop(0.5, `rgba(215,245,255,${0.8 * env})`); lg.addColorStop(1, 'rgba(90,170,255,0)');
     c.fillStyle = lg; c.beginPath(); c.moveTo(ox - hw, oy); c.lineTo(ox, oy - hh); c.lineTo(ox + hw, oy); c.lineTo(ox, oy + hh); c.closePath(); c.fill();
     const kr = eOut(k);
-    c.strokeStyle = `rgba(255,150,135,${(1 - k) * 0.9 * env})`; c.lineWidth = 1.8;
+    c.strokeStyle = `rgba(160,226,255,${(1 - k) * 0.9 * env})`; c.lineWidth = 1.8;
     c.beginPath(); c.arc(ox, oy, 6 + 24 * kr, 0, TAU); c.stroke();
     c.strokeStyle = `rgba(255,255,255,${(1 - k) * 0.8 * env})`; c.lineWidth = 1.2;
     c.beginPath(); c.arc(ox, oy, 4 + 16 * kr, 0, TAU); c.stroke();
     c.restore();
-    star4(c, ox, oy, 18 + 10 * env, '#ff5a4d', 0.9 * env, 0.14);
+    star4(c, ox, oy, 18 + 10 * env, '#9fe2ff', 0.9 * env, 0.14);
     star4(c, ox, oy, 11 + 6 * env, '#ffffff', env, 0.3);
     const r = 4.2 + 1.0 * Math.sin(t * 24);
     const g = c.createRadialGradient(ox, oy - 0.8, 0.4, ox, oy, r + 1.5);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#ffd9d2'); g.addColorStop(1, 'rgba(255,36,56,0.12)');
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#c8f2ff'); g.addColorStop(1, 'rgba(63,156,255,0.12)');
     c.save(); c.globalAlpha = Math.min(1, env); c.fillStyle = g; c.beginPath(); c.arc(ox, oy, r + 0.8, 0, TAU); c.fill(); c.restore();
     for (let i = 0; i < 3; i++) {
       const a = t * 7 + i * 2.094;
-      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = env * 0.85; c.fillStyle = '#ffd9d2';
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = env * 0.85; c.fillStyle = '#c8f2ff';
       c.beginPath(); c.arc(ox + Math.cos(a) * (8 + 5 * env), oy + Math.sin(a) * (4.5 + 2 * env), 1.3, 0, TAU); c.fill(); c.restore();
     }
     plusSpark(c, ox - 12 - 3 * kr, oy - 15 - 3 * kr, 2.2, env * 0.8);
@@ -641,39 +629,36 @@
 
   // ---------------- death: stagger -> kneel -> face-down collapse, sword fallen flat ----------------
   function drawHeap(c, t) {
-    // crumpled cloak spread on the floor (dark over crimson)
-    ell(c, -8.5, -3.2, 10.5, 4.3, P.cloakOuter, null, 0, -0.06);
-    c.save(); c.beginPath(); c.ellipse(-8.5, -3.2, 10.5, 4.3, -0.06, 0, TAU); c.clip();
-    ell(c, -11, -1.2, 12, 2.6, P.crimsonDk, null, 0, -0.05);
-    ell(c, -6, -5.6, 9, 2.6, P.cloakSh, null, 0, -0.1);
+    const sw = Math.sin(t * 1.7) * 0.25;
+    // back hood tuft poking out of the cloak mound
+    poly(c, [[-10.6, -6.6], [-15.4 + sw, -9.6], [-9.6, -8.8], [-6.8, -7.2]], P.cloak, OUT, 1.8);
+    // cloak mound behind
+    ell(c, -8.0, -5.0, 6.6, 4.9, P.cloak, null, 0, -0.12);
+    c.save(); c.beginPath(); c.ellipse(-8.0, -5.0, 6.6, 4.9, -0.12, 0, TAU); c.clip();
+    ell(c, -9.4, -1.6, 8.0, 3.0, P.cloakSh, null, 0, -0.1);
     c.restore();
-    ell(c, -8.5, -3.2, 10.5, 4.3, null, OUT, 1.9, -0.06);
-    // torn crimson hem fringe poking out behind
-    poly(c, [[-17, -2.6], [-20.5, -4.6], [-16.4, -5.4]], P.crimson, OUT, 1.4);
-    poly(c, [[-14.5, -1.6], [-17.5, -2.2], [-14.8, -3.6]], P.crimsonLt, OUT, 1.2);
-    // white hair splayed on the ground where the head fell
-    const hx = 3.2, hy = -4.6;
-    c.save(); c.translate(hx, hy); c.scale(1.22, 1.22); c.translate(-hx, -hy);
-    c.beginPath();
-    c.moveTo(hx - 8.2, hy + 1.8);
-    c.lineTo(hx - 9.4, hy - 1.6); c.lineTo(hx - 6.2, hy - 1.8); c.lineTo(hx - 6.8, hy - 4.6);
-    c.lineTo(hx - 3.2, hy - 3.2); c.lineTo(hx - 2.2, hy - 5.6); c.lineTo(hx + 0.6, hy - 3.4);
-    c.lineTo(hx + 3.4, hy - 5.2); c.lineTo(hx + 4.8, hy - 2.6); c.lineTo(hx + 8.0, hy - 3.4);
-    c.lineTo(hx + 7.4, hy + 0.4); c.lineTo(hx + 8.6, hy + 1.6);
-    c.quadraticCurveTo(hx, hy + 3.6, hx - 8.2, hy + 1.8);
-    c.closePath();
-    c.fillStyle = P.hair; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.8; c.lineJoin = 'round'; c.stroke();
-    poly(c, [[hx + 2.5, hy - 3.0], [hx + 7.4, hy + 0.4], [hx + 3.5, hy + 1.6]], P.hairSh);
-    line(c, [[hx - 3.4, hy - 3.6], [hx - 2.6, hy - 0.6]], 0.9, P.hairDk);
-    line(c, [[hx + 1.2, hy - 3.4], [hx + 1.8, hy - 0.8]], 0.9, P.hairDk);
+    ell(c, -8.0, -5.0, 6.6, 4.9, null, OUT, 1.9, -0.12);
+    // orange scarf slipping out from under the hood
+    ell(c, -1.0, -1.5, 6.4, 2.2, P.orange, OUT, 1.6, -0.05);
+    line(c, [[-4.4, -2.2], [0.2, -2.5], [3.2, -1.9]], 1.0, P.orangeLt);
+    // hood resting on its side
+    ell(c, 1.2, -7.9, 10.4, 7.7, P.cloak, null, 0, -0.06);
+    c.save(); c.beginPath(); c.ellipse(1.2, -7.9, 10.4, 7.7, -0.06, 0, TAU); c.clip();
+    ell(c, -2.4, -3.4, 9.4, 4.0, P.cloakSh, null, 0, -0.1);
+    ell(c, -8.2, -11.6, 6.0, 6.2, P.cloak, null, 0, 0.2);
     c.restore();
-    // shadowed face sliver under the hair, one dim eye
-    ell(c, hx + 4.6, hy + 1.8, 4.4, 2.3, P.face, OUT, 1.3, -0.18);
-    line(c, [[hx + 3.4, hy + 1.9], [hx + 5.6, hy + 1.5]], 1.3, P.eyeDk);
-    // glove resting by the hair
-    ell(c, hx - 6.8, hy + 2.6, 2.0, 1.6, P.belt, OUT, 1.3, 0.3);
+    ell(c, 1.2, -7.9, 10.4, 7.7, null, OUT, 1.9, -0.06);
+    // front tuft curling toward the ground
+    poly(c, [[7.2, -12.0], [12.9 + sw, -12.4], [10.2, -8.6], [8.0, -9.4]], P.cloak, OUT, 1.8);
+    // face turned sideways, eyes closed
+    c.save(); c.translate(4.3, -6.4); c.rotate(0.55);
+    ell(c, 0, 0, 5.9, 5.0, P.face, OUT, 1.6);
+    ell(c, 0.7, 0.3, 2.3, 1.3, P.visorDk);
+    line(c, [[-1.8, -0.5], [0.3, 0.25], [2.3, -0.5]], 1.35, P.visorLt);
+    line(c, [[-4.1, -0.2], [-3.1, 0.45], [-2.0, -0.05]], 1.1, P.visor);
+    c.restore();
     // shadow under the heap
-    c.save(); c.globalAlpha = 0.22; c.fillStyle = '#000000'; c.beginPath(); c.ellipse(-2, -0.6, 19, 2.4, 0, 0, TAU); c.fill(); c.restore();
+    c.save(); c.globalAlpha = 0.22; c.fillStyle = '#000000'; c.beginPath(); c.ellipse(0, -0.6, 18, 2.4, 0, 0, TAU); c.fill(); c.restore();
   }
 
   function drawDeath(c, p, t) {
@@ -687,7 +672,7 @@
       q.footF = [3.8 + a * 1.0 - sink * 1.6, -1.7 - 1.4 * a]; q.footB = [-3.5 - 1.4 * a + sink * 0.6, -1.7 - 0.6 * a];
       q.flow = 2.2 + 2.4 * a + sink * 1.6; q.lift = 1.2 + 1.6 * a + sink * 0.8; q.tailWind = -1.6 * a; q.sw = 0.5 * a;
       q.headRot = -0.26 * a + sink * 0.5; q.headDx = -0.6 * a; q.headDy = sink * 1.6; q.expr = sink > 0.5 ? 'closed' : 'hurt';
-      q.gx = 8.4 + 1.4 * a - sink * 0.5; q.gy = -12.9 - 2.4 * a + sink * 2.2; q.sa = 0.4 - 0.9 * a + sink * 0.35;
+      q.gx = 7.6 + 1.4 * a - sink * 2.5; q.gy = -11.4 - 2.6 * a + sink * 0.6; q.sa = 0.16 - 0.9 * a + sink * 0.8;
       c.save();
       c.globalAlpha *= 1 - sm(clamp01((k - 0.3) / 0.12));
       c.translate(0, sink * 2.6); c.rotate(sink * 0.22);
@@ -714,7 +699,7 @@
     }
   }
 
-  // ---------------- trailing cloak ribbon: torn dark tail with crimson lining ----------------
+  // ---------------- orange scarf tail: short ribbon trailing from the nape ----------------
   S.drawScarf = function (c, p, t) {
     const pts = p.scarf; if (!pts || pts.length < 2) return;
     const m = pts.length, L = [], Rt = [], N = [];
@@ -722,7 +707,7 @@
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(m - 1, i + 1)];
       let tx = b.x - a.x, ty = b.y - a.y; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
       const nx = -ty, ny = tx, k = i / (m - 1);
-      const hw = (3.1 - 1.5 * k) * (1 + 0.08 * Math.sin(t * 9 + i * 1.3));
+      const hw = (2.6 - 1.25 * k) * (1 + 0.08 * Math.sin(t * 9 + i * 1.3));
       N.push([nx, ny, tx, ty, hw]); L.push([pts[i].x + nx * hw, pts[i].y + ny * hw]); Rt.push([pts[i].x - nx * hw, pts[i].y - ny * hw]);
     }
     const e = pts[m - 1], nt = N[m - 1];
@@ -735,15 +720,13 @@
     c.lineTo(e.x + nt[2] * 2.6 - nt[0] * nt[4] * 0.72, e.y + nt[3] * 2.6 - nt[1] * nt[4] * 0.72);
     for (let i = m - 1; i >= 0; i--) c.lineTo(Rt[i][0], Rt[i][1]);
     c.closePath();
-    c.fillStyle = P.cloakOuter; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.35; c.stroke();
-    // crimson lining strip along the lower edge + dark fold shade
-    c.beginPath(); c.moveTo(Rt[1][0], Rt[1][1]); for (let i = 2; i < m; i++) c.lineTo(Rt[i][0], Rt[i][1]);
-    c.strokeStyle = P.crimson; c.lineWidth = 1.5; c.lineCap = 'round'; c.stroke();
+    c.fillStyle = P.orange; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.35; c.stroke();
+    // highlight + fold shade
     c.beginPath(); c.moveTo(L[1][0], L[1][1]); for (let i = 2; i < m; i++) c.lineTo(L[i][0], L[i][1]);
-    c.strokeStyle = U.hexA(P.cloak, 0.9); c.lineWidth = 0.95; c.stroke();
+    c.strokeStyle = U.hexA(P.orangeLt, 0.9); c.lineWidth = 0.95; c.lineCap = 'round'; c.stroke();
     const mid = Math.floor(m * 0.55);
     c.beginPath(); c.moveTo((L[mid][0] + Rt[mid][0]) / 2, (L[mid][1] + Rt[mid][1]) / 2); c.lineTo(e.x + nt[2] * 1.5, e.y + nt[3] * 1.5);
-    c.strokeStyle = U.hexA(P.crimsonDk, 0.6); c.lineWidth = 0.9; c.stroke();
+    c.strokeStyle = U.hexA(P.orangeDeep, 0.5); c.lineWidth = 0.9; c.stroke();
     c.restore();
   };
 
@@ -751,17 +734,17 @@
   function drawAuras(c, p, t) {
     if (p.charging) {
       const need = p.chargeNeed || 0.42, frac = U.clamp((p.chargeT || 0) / need, 0, 1), ready = frac >= 1, fx = p.facing || 1;
-      Art.glow(c, p.x + fx * (ready ? 12 : 9), p.y - (ready ? 30 : 22), ready ? 30 + Math.sin(t * 20) * 4 : 19 + frac * 9, ready ? '#ff4a4d' : '#c11222', ready ? 0.5 + 0.1 * Math.sin(t * 20) : 0.22 + frac * 0.16);
+      Art.glow(c, p.x + fx * (ready ? 12 : 9), p.y - (ready ? 30 : 22), ready ? 30 + Math.sin(t * 20) * 4 : 19 + frac * 9, ready ? '#6cc4ff' : '#4a9cf0', ready ? 0.5 + 0.1 * Math.sin(t * 20) : 0.22 + frac * 0.16);
       c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-      c.strokeStyle = ready ? `rgba(255,230,220,${0.8 + 0.2 * Math.sin(t * 26)})` : 'rgba(255,110,95,.85)'; c.lineWidth = 2.2;
+      c.strokeStyle = ready ? `rgba(224,246,255,${0.8 + 0.2 * Math.sin(t * 26)})` : 'rgba(120,200,255,.85)'; c.lineWidth = 2.2;
       c.beginPath(); c.arc(p.x, p.y - 20, 23, -Math.PI / 2, -Math.PI / 2 + TAU * frac); c.stroke();
       for (let i = 0; i < 4; i++) {
         const a = t * (ready ? 7 : 3.2) + i * 1.57, rad = ready ? 15 : 21 - frac * 7;
-        c.fillStyle = ready ? '#ffe2da' : '#ff8a70'; c.globalAlpha = 0.5 + 0.4 * frac;
+        c.fillStyle = ready ? '#e2f8ff' : '#97d8ff'; c.globalAlpha = 0.5 + 0.4 * frac;
         c.beginPath(); c.arc(p.x + Math.cos(a) * rad, p.y - 20 + Math.sin(a) * rad * 0.85, 1.7, 0, TAU); c.fill();
       }
       c.restore();
-      if (ready) star4(c, p.x + fx * 15, p.y - 33, 10 + Math.sin(t * 24) * 2.2, '#ffe2da', 0.9, 0.18);
+      if (ready) star4(c, p.x + fx * 15, p.y - 31.5, 10 + Math.sin(t * 24) * 2.2, '#e6f8ff', 0.9, 0.18);
     }
     if (p.mendHold > 0) {
       const k = U.clamp(p.mendHold / p.mendTime, 0, 1);
@@ -815,28 +798,28 @@
     const lifeK = U.clamp((pr.life === undefined ? 0.5 : pr.life) / 0.8, 0, 1);
     const a = U.clamp((1 - lifeK) * 9, 0, 1) * U.clamp(lifeK * 7, 0, 1), cy = y - 26;
     c.save(); c.translate(x, cy); c.scale(dir, 1);
-    Art.glow(c, 4, 0, 50, '#e01a2e', 0.55 * a);
+    Art.glow(c, 4, 0, 50, '#3f9cff', 0.55 * a);
     // trailing speed wisps
     c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     for (let i = 0; i < 5; i++) {
       const yy = -20 + i * 10 + Math.sin(t * 30 + i * 1.7) * 1.5, x0 = -16 - (i % 2) * 8, x1 = x0 - 28 - (i * 13) % 18;
-      c.globalAlpha = a * (0.35 + 0.12 * (i % 3)); c.strokeStyle = i % 2 ? '#ffb0a0' : '#e01a2e'; c.lineWidth = i % 2 ? 1.6 : 2.2;
+      c.globalAlpha = a * (0.35 + 0.12 * (i % 3)); c.strokeStyle = i % 2 ? '#bfeeff' : '#6cc4ff'; c.lineWidth = i % 2 ? 1.6 : 2.2;
       c.beginPath(); c.moveTo(x0, yy); c.lineTo(x1, yy); c.stroke();
     }
     c.restore();
     // crescent pulse: outer echo, crimson body, ember inner, white-hot edge
-    arcCrescent(c, -26, 0, 50, -0.95, 0.95, 7, '#7a0a18', a * 0.6, 0);
-    arcCrescent(c, -26, 0, 45, -0.95, 0.95, 16, '#c11222', a * 0.95, 0);
-    arcCrescent(c, -25, 0, 45, -0.78, 0.78, 9.5, '#ff7a5c', a, 0);
+    arcCrescent(c, -26, 0, 50, -0.95, 0.95, 7, '#2f7fe8', a * 0.55, 0);
+    arcCrescent(c, -26, 0, 45, -0.95, 0.95, 16, '#3f9cff', a * 0.95, 0);
+    arcCrescent(c, -25, 0, 45, -0.78, 0.78, 9.5, '#a8e6ff', a, 0);
     arcCrescent(c, -24, 0, 45, -0.46, 0.46, 4.6, '#ffffff', a, 0);
     // core orb riding the crest
     const r = 8.0 + 1.4 * Math.sin(t * 22);
-    Art.glow(c, 1, 0, 22, '#ff5a4d', 0.8 * a);
+    Art.glow(c, 1, 0, 22, '#9fe2ff', 0.8 * a);
     const g = c.createRadialGradient(1, -1.5, 0.5, 2, 0, r);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#ffd9d2'); g.addColorStop(1, 'rgba(224,26,46,0.15)');
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#c8f2ff'); g.addColorStop(1, 'rgba(79,168,255,0.15)');
     c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(2, 0, r, 0, TAU); c.fill(); c.globalAlpha = 1;
     c.restore();
-    star4(c, x + dir * 9, cy, 17, '#ff5a4d', 0.85 * a, 0.15);
+    star4(c, x + dir * 9, cy, 17, '#9fe2ff', 0.85 * a, 0.15);
     star4(c, x + dir * 9, cy, 11, '#ffffff', 0.95 * a, 0.26);
   }
   S.projectile = function (c, pr, t) {

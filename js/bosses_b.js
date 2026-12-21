@@ -208,7 +208,7 @@
   // ============================================================
   class Vareth extends TLE.BossBase {
     constructor(game) {
-      super(game, 'vareth', { name: 'Vareth, the Unsung', title: 'Last King of Solmere', hp: 600, w: 50, h: 100, touch: 1, introT: 1.5, phase2At: 0.5 });
+      super(game, 'vareth', { name: 'The Black Knight', title: 'The Fallen Friend of Arden', hp: 600, w: 50, h: 100, touch: 1, introT: 1.5, phase2At: 0.5 });
       this.y = this.ay + 30; this.hoverHigh = this.floorY - 86; this.hoverLow = this.floorY - 28; this.low = false; this.dir = -1;
       this.fired = 0; this.lastAtk = ''; this.sweepsLeft = 0; this.ghostColor = '#ffd36e'; this.spawnedWisps = false; this.bob = 0; this.lance = 0; this.ringFx = 0;
     }
@@ -426,4 +426,158 @@
     }
   }
   TLE.BossClasses.vareth = Vareth;
+
+  // ============================================================
+  // FORGOTTEN GUARDIAN — stone sentinel of the Vault Below (echo_vault), HP 300
+  // Patterns: telegraphed leap-slam with crystal spikes, cyan crystal volley,
+  // and a lumbering charge. Phase 2: faster volleys and a double slam.
+  // ============================================================
+  class Guardian extends TLE.BossBase {
+    constructor(game) {
+      super(game, 'guardian', { name: 'Forgotten Guardian', title: 'Sentinel of the Vault Below', hp: 300, w: 64, h: 104, touch: 1, introT: 1.2 });
+      this.y = this.floorY; this.fired = 0; this.jumpFrom = 0; this.jumpTo = 0; this.jumpT = 0; this.chargeDir = -1; this.ghostColor = '#8fe6ff'; this.lastAtk = '';
+      this.slamY = 0;
+    }
+    onState(s) { if (s === 'volley' || s === 'slam' || s === 'charge') this.fired = 0; }
+    pickAttack(p) {
+      const dist = Math.abs(p.x - this.x), r = Math.random();
+      let pool;
+      if (dist < 260) pool = ['slam', 'volley', 'charge', 'slam'];
+      else pool = ['volley', 'volley', 'charge', 'slam'];
+      let a = pool[(r * pool.length) | 0];
+      if (a === this.lastAtk && Math.random() < 0.6) a = pool[(pool.indexOf(a) + 1) % pool.length];
+      this.lastAtk = a; return a;
+    }
+    volley(game, p) {
+      const bursts = this.phase === 2 ? 3 : 2, gap = 0.3;
+      if (this.fired < bursts && this.stateT > 0.3 + this.fired * gap) {
+        this.fired++;
+        const bx = this.x + this.dir * 18, by = this.y - 74;
+        const a0 = Math.atan2((p.y - 18) - by, p.x - bx);
+        const n = this.phase === 2 ? 6 : 5;
+        for (let i = 0; i < n; i++) {
+          const a = a0 + (i - (n - 1) / 2) * 0.19 + U.rand(-0.03, 0.03), v = this.phase === 2 ? 210 : 185;
+          game.spawnProjectile({ kind: 'orb', x: bx + Math.cos(a) * 22, y: by + Math.sin(a) * 22, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 8, life: 3.2, dmg: 1, color: '#8fe6ff', hitSet: new Set() });
+        }
+        TLE.Audio.sfx('shoot', { vol: 0.7, f: 420 });
+        game.particles.burst(bx, by, 8, { color: ['#8fe6ff', '#ffffff'], spMin: 50, spMax: 180, lifeMin: 0.2, lifeMax: 0.4, type: 'dot', sizeMin: 2, sizeMax: 4 });
+        game.cam.addShake(2, 0.1);
+      }
+      return this.stateT > 0.3 + bursts * gap + 0.4;
+    }
+    landSlam(game, p) {
+      game.cam.addShake(11, 0.5); this.slamY = 0;
+      TLE.Audio.sfx('slam', { vol: 0.9 });
+      game.particles.burst(this.x, this.floorY - 4, 18, { color: ['#cfd8ea', '#8fa0c0', '#8fe6ff'], spMin: 60, spMax: 260, ang: -Math.PI / 2, spread: 2.2, lifeMin: 0.25, lifeMax: 0.6, type: 'dot', sizeMin: 2, sizeMax: 4.5 });
+      game.particles.ring(this.x, this.floorY - 8, 90, '#8fe6ff', { life: 0.35, lw: 4 });
+      // crystal spikes erupt either side of the landing
+      [-1, 1].forEach((sd) => game.spawnProjectile({ kind: 'spike', x: U.clamp(this.x + sd * 74, this.ax + 26, this.right - 26), y: this.floorY, delay: 0.02, dur: 0.6, w: 46, h: 70, dmg: 1, color: '#8fe6ff', hitSet: new Set() }));
+      if (this.phase === 2) game.spawnProjectile({ kind: 'spike', x: U.clamp(p.x, this.ax + 26, this.right - 26), y: this.floorY, delay: 0.5, dur: 0.6, w: 46, h: 70, dmg: 1, color: '#bfeaff', hitSet: new Set() });
+    }
+    update(dt, game) {
+      if (this.dead) { this.updateDead(dt, game); return; }
+      this.tickCommon(dt, game);
+      const p = game.player, sp = this.stateT, p2 = this.phase === 2;
+      this.facePlayer(game);
+      // walk the arena floor toward the player while idle
+      if (this.state === 'idle') {
+        const spd = p2 ? 88 : 58;
+        if (Math.abs(p.x - this.x) > 120) this.x = this.inArenaX(this.x + this.dir * spd * dt, 6);
+        this.y = this.floorY;
+        if (sp > (p2 ? 0.7 : 1.05)) {
+          const a = this.pickAttack(p);
+          if (a === 'slam' && Math.abs(p.x - this.x) < 330) { this.jumpFrom = this.x; this.jumpTo = this.inArenaX(p.x, 30); this.setState('slamWind'); }
+          else if (a === 'charge') { this.chargeDir = this.dir; this.setState('chargeWind'); }
+          else this.setState('volley');
+        }
+      } else if (this.state === 'volley') {
+        this.y = this.floorY;
+        if (this.volley(game, p)) this.setState('idle');
+      } else if (this.state === 'slamWind') {
+        this.y = this.floorY; // telegraph: crouch, arm raised
+        if (sp > (p2 ? 0.5 : 0.62)) { this.setState('slamAir'); this.jumpT = 0; TLE.Audio.sfx('jump', { vol: 0.5 }); }
+      } else if (this.state === 'slamAir') {
+        this.jumpT = sp / 0.62;
+        this.x = U.lerp(this.jumpFrom, this.jumpTo, clamp01(this.jumpT));
+        this.y = this.floorY - Math.sin(clamp01(this.jumpT) * Math.PI) * 130;
+        if (this.jumpT >= 1) { this.y = this.floorY; this.x = this.jumpTo; this.landSlam(game, p); this.setState('slamRest'); }
+      } else if (this.state === 'slamRest') {
+        if (sp > 0.55) this.setState('idle');
+      } else if (this.state === 'chargeWind') {
+        this.y = this.floorY; // telegraph: scrape the ground
+        if (sp > 0.5) { this.setState('charge'); TLE.Audio.sfx('roar', { vol: 0.5 }); }
+      } else if (this.state === 'charge') {
+        this.y = this.floorY;
+        this.x = this.inArenaX(this.x + this.chargeDir * (p2 ? 330 : 270) * dt, 6);
+        if ((this.chargeDir > 0 && this.x >= this.right - this.w / 2 - 8) || (this.chargeDir < 0 && this.x <= this.ax + this.w / 2 + 8) || sp > 1.1) {
+          game.cam.addShake(6, 0.3); this.setState('idle');
+        }
+        if (Math.random() < 0.5) game.particles.burst(this.x - this.chargeDir * 24, this.floorY - 3, 2, { color: ['#cfd8ea', '#8fa0c0'], spMin: 20, spMax: 80, lifeMin: 0.2, lifeMax: 0.4, type: 'smoke', sizeMin: 2, sizeMax: 4, add: false, alpha: 0.5 });
+      } else if (this.state === 'intro') {
+        if (sp > this.introT) this.start(game);
+      } else if (this.state === 'shift') {
+        if (sp > 1.35) { this.setState('idle'); this.stateT = -0.3; }
+      }
+    }
+    draw(ctx, game) {
+      const t = this.t, x = this.x, y = this.y, d = this.dir, p2 = this.phase === 2;
+      const hf = this.hitFlash > 0 ? this.hitFlash / 0.16 : 0;
+      const rise = U.easeOut(Math.min(1, this.stateT / 1.2 + (this.state === 'intro' ? 0 : 1)));
+      ctx.save(); ctx.translate(x, y);
+      // shadow
+      ellip(ctx, 0, 4 - (this.floorY - y) * 0.0, 40, 7, 0.3);
+      ctx.scale(d, 1);
+      const crouch = this.state === 'slamWind' ? Math.min(1, this.stateT / 0.4) : this.state === 'chargeWind' ? 0.4 : 0;
+      const squash = 1 - crouch * 0.16;
+      ctx.translate(0, crouch * 7); ctx.scale(1, squash);
+      const bob = Math.sin(t * 2.2) * (this.state === 'idle' ? 2 : 0.8);
+      ctx.translate(0, bob * 0.4);
+      // stone legs
+      ctx.strokeStyle = '#39415a'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-12, -34); ctx.lineTo(-16, -4); ctx.moveTo(12, -34); ctx.lineTo(17, -4); ctx.stroke();
+      ctx.strokeStyle = '#141a2a'; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.moveTo(-16, -3); ctx.lineTo(-8, -3); ctx.moveTo(17, -3); ctx.lineTo(26, -3); ctx.stroke();
+      // bulky stone torso
+      ctx.beginPath(); ctx.moveTo(-24, -78); ctx.quadraticCurveTo(-30, -50, -20, -32); ctx.lineTo(20, -32); ctx.quadraticCurveTo(30, -50, 24, -78);
+      ctx.quadraticCurveTo(0, -88, -24, -78); ctx.closePath();
+      ctx.fillStyle = '#46506e'; ctx.fill(); ctx.strokeStyle = '#0d1220'; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.fillStyle = '#5a688c'; ctx.beginPath(); ctx.moveTo(-24, -78); ctx.quadraticCurveTo(-30, -50, -20, -32); ctx.lineTo(-8, -34); ctx.quadraticCurveTo(-14, -58, -12, -80); ctx.closePath(); ctx.fill();
+      // glowing crystal core in the chest
+      const wind = this.state === 'slamWind' || this.state === 'chargeWind';
+      Art.glow(ctx, 2, -56, wind ? 34 : 24, p2 ? '#6cc4ff' : '#8fe6ff', wind ? 0.5 + 0.3 * Math.sin(t * 18) : 0.4);
+      ctx.fillStyle = '#bfeaff'; ctx.beginPath(); ctx.moveTo(2, -70); ctx.lineTo(11, -54); ctx.lineTo(4, -42); ctx.lineTo(-6, -44); ctx.lineTo(-8, -58); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(2, -70); ctx.lineTo(11, -54); ctx.lineTo(2, -50); ctx.closePath(); ctx.fill();
+      // horned stone helm + cyan eyes
+      ctx.beginPath(); ctx.moveTo(-15, -84); ctx.lineTo(-24, -100); ctx.lineTo(-10, -90); ctx.lineTo(-2, -103); ctx.lineTo(8, -91); ctx.lineTo(20, -100); ctx.lineTo(15, -84);
+      ctx.quadraticCurveTo(0, -78, -15, -84); ctx.closePath();
+      ctx.fillStyle = '#39415a'; ctx.fill(); ctx.strokeStyle = '#0d1220'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = '#0b0f1a'; ctx.fillRect(-11, -88, 24, 9);
+      Art.glow(ctx, -4, -84, 9, '#8fe6ff', 0.8); Art.glow(ctx, 7, -84, 9, '#8fe6ff', 0.8);
+      ctx.fillStyle = '#dff6ff'; ctx.fillRect(-7, -86, 5, 3); ctx.fillRect(4, -86, 5, 3);
+      // great stone arms: near arm raised during slam telegraph / charge
+      const raise = this.state === 'slamWind' ? Math.min(1, this.stateT / 0.4) : this.state === 'charge' ? 0.4 : 0.15;
+      ctx.save(); ctx.translate(22, -72); ctx.rotate(-raise * 1.9 + 0.35);
+      ctx.strokeStyle = '#46506e'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, 26); ctx.stroke();
+      ctx.fillStyle = '#39415a'; ctx.beginPath(); ctx.arc(16, 30, 10, 0, TAU); ctx.fill(); ctx.strokeStyle = '#0d1220'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#8fe6ff'; ctx.beginPath(); ctx.moveTo(16, 22); ctx.lineTo(20, 34); ctx.lineTo(13, 36); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.save(); ctx.translate(-22, -70); ctx.rotate(0.5 + Math.sin(t * 2.2) * 0.08);
+      ctx.strokeStyle = '#39415a'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, 30); ctx.stroke();
+      ctx.fillStyle = '#2c344c'; ctx.beginPath(); ctx.arc(-11, 34, 9, 0, TAU); ctx.fill();
+      ctx.restore();
+      // slam telegraph ring on the ground
+      if (wind) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(143,230,255,${0.35 + 0.3 * Math.sin(t * 16)})`; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(0, (this.floorY - y) + 4 + crouch * 0, 46 + crouch * 14, 9, 0, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
+      if (hf > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.6, hf); ctx.fillStyle = '#ffffff'; ell(ctx, 0, -56, 34, 52, 0); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+  function clamp01(k) { return k < 0 ? 0 : k > 1 ? 1 : k; }
+  TLE.BossClasses.guardian = Guardian;
 })();

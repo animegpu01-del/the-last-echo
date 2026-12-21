@@ -176,7 +176,7 @@
     // lines
     const seq = [
       { at: 0.4, text: 'The half-note rings whole.', size: 36, col: '#fff3d6', y: 184, weight: '700' },
-      { at: 2.2, text: 'Vareth’s silence breaks like ice in spring — and beneath it, faintly, then all at once, Solmere remembers its song.', size: 18, col: '#e4e8f6', y: 226, wrap: 640 },
+      { at: 2.2, text: 'The Black Knight’s long silence breaks like ice in spring — and beneath it, faintly, then all at once, Elyndra remembers its song.', size: 18, col: '#e4e8f6', y: 226, wrap: 640 },
       { at: 4.6, text: 'Lirra’s maps fill with roads that were never lost. Brann’s forge glows for those who come after. Somewhere in the belfry, a new Lull Bell answers the old.', size: 17, col: '#cfd6ea', y: 268, wrap: 680 },
     ];
     for (const s of seq) {
@@ -206,7 +206,7 @@
       [516, 'Brann', 26, '#ffb480', '700', 34], [542, 'bell-smith of the Cinderworks', 14, DIM, 'italic', 58],
       [600, 'Sable', 26, '#a8e8ff', '700', 34], [626, 'scribe of Mirror Tarn', 14, DIM, 'italic', 62],
       [700, '—  T H E   U N S U N G  —', 15, '#d6b0ff', '700', 48],
-      [748, 'Gloamroot  ·  The Bellwright  ·  Morrow  ·  Vareth', 18, '#e6dcf0', '600', 64],
+      [748, 'Forgotten Guardian  ·  Gloamroot  ·  The Bellwright  ·  Morrow  ·  The Black Knight', 18, '#e6dcf0', '600', 64],
       [850, 'World, story, characters, art, sound & music', 15, DIM, 'italic', 30], [876, 'created originally for this adventure', 15, DIM, 'italic', 64],
       [956, 'Every bell, blade and glimmer drawn in code.', 15, DIM, 'italic', 30], [982, 'Every note synthesized as you play.', 15, DIM, 'italic', 70],
       [1080, 'Thank you for listening to the echo.', 24, '#fff1c9', 'italic', 40], [1124, '✦', 22, GOLD, '700', 60],
@@ -220,6 +220,8 @@
   P.draw = function (c) {
     const g = this.game, st = g.state;
     switch (st) {
+      case 'device': this.hot = []; this.drawDevice(c); break;
+      case 'cinematic': this.hot = []; if (TLE.Cinematic) TLE.Cinematic.draw(c, this); break;
       case 'title': this.hot = []; this.drawTitle(c); break;
       case 'saves': this.drawSaves(c); break;
       case 'playing': this.hot = []; this.drawHUD(c); break;

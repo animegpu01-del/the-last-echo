@@ -5,10 +5,10 @@ html, body {
   color: #e9e2d0; user-select: none; -webkit-user-select: none; touch-action: none;
   overscroll-behavior: none;
 }
-#stage { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 45%, #0b1020 0%, #03050a 70%); }
+#stage { position: fixed; inset: 0; background: #05070d; }
 #game {
   position: absolute; display: block; background: #05070d; outline: none;
-  box-shadow: 0 0 90px rgba(0, 0, 0, .95), 0 0 0 1px rgba(255, 255, 255, .04);
+  image-rendering: pixelated; image-rendering: crisp-edges;
   touch-action: none;
 }
 #boot {
@@ -22,7 +22,7 @@ html, body {
 #touch { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 20; }
 body.touch.play #touch { display: block; }
 #stick {
-  position: absolute; left: 22px; bottom: 22px; width: 138px; height: 138px; border-radius: 50%;
+  position: absolute; left: calc(22px + env(safe-area-inset-left, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 138px; height: 138px; border-radius: 50%;
   pointer-events: auto; touch-action: none;
   background: radial-gradient(circle at 50% 50%, rgba(180, 210, 255, .10) 0%, rgba(120, 150, 210, .05) 60%, rgba(100, 130, 190, .02) 100%);
   border: 2px solid rgba(190, 215, 255, .22);
@@ -39,7 +39,12 @@ body.touch.play #touch { display: block; }
   border: 1.5px solid rgba(255, 236, 200, .55); box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
   pointer-events: none;
 }
-#tbtns { position: absolute; right: 0; bottom: 0; width: 300px; height: 220px; pointer-events: none; }
+#tbtns { position: absolute; right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px); width: 300px; height: 220px; pointer-events: none; }
+/* touch control size options (Settings → Touch size) */
+body.tsize-s #stick { transform: scale(.78); transform-origin: bottom left; }
+body.tsize-s #tbtns { transform: scale(.78); transform-origin: bottom right; }
+body.tsize-l #stick { transform: scale(1.22); transform-origin: bottom left; }
+body.tsize-l #tbtns { transform: scale(1.18); transform-origin: bottom right; }
 .tbtn {
   position: absolute; pointer-events: auto; touch-action: none; appearance: none; border: none;
   width: 58px; height: 58px; border-radius: 50%; color: #f4ead2; font-family: inherit;
@@ -62,7 +67,7 @@ body.touch.play #touch { display: block; }
 #tb-mend { right: 192px; bottom: 54px; width: 56px; height: 56px; }
 
 #tpause {
-  display: none; position: fixed; top: 12px; right: 12px; z-index: 22; width: 44px; height: 44px; border-radius: 50%;
+  display: none; position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); z-index: 22; width: 44px; height: 44px; border-radius: 50%;
   border: 1.5px solid rgba(210, 225, 255, .3); background: rgba(12, 18, 34, .55); color: #e8e0cc;
   font-size: 12px; letter-spacing: .1em; font-family: inherit; touch-action: none;
 }

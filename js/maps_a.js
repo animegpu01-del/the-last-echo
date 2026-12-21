@@ -94,10 +94,11 @@
     b.put(14, 11, 'C'); b.put(24, 8, 'C'); b.put(11, 3, 'I');
     b.put(10, 9, 'o'); b.put(6, 7, 'o'); b.put(9, 5, 'o'); b.put(23, 7, 'o'); b.put(22, 11, 'o'); b.put(13, 11, 'o');
     TLE.ROOM_DEFS.echo_vault = {
-      id: 'echo_vault', name: 'The Vault Below', zone: 'vault', mapPos: [1, 3], echoTint: 'warm',
+      id: 'echo_vault', name: 'The Vault Below', zone: 'vault', mapPos: [1, 3], echoTint: 'warm', boss: 'guardian',
+      bossRect: [12, 4, 16, 8], bossSpawn: [24, 12],
       grid: b.done(),
       objects: [
-        { t: 'tablet', id: 't_vault', x: 13.5, y: 12, title: 'The Bellkeeper’s Confession', lines: ['“Vareth believed silence would end suffering. He was wrong. Silence only taught the dark to sing back.”', '“If you are reading this, little echo, then you woke. Good. Wake gently. The world is still listening.”'] },
+        { t: 'tablet', id: 't_vault', x: 13.5, y: 12, title: 'The Bellkeeper’s Confession', lines: ['“The Black Knight believed silence would end suffering. He was wrong. Silence only taught the dark to sing back.”', '“Arden’s child still carries the small sword and the orange cloth. If you are reading this, little echo, then you woke. Good. Wake gently. The world is still listening.”'] },
       ],
       exits: [
         { x: 1.8, y: 1.0, w: 2.6, h: 1.7, to: 'hub', spawn: 'c' },

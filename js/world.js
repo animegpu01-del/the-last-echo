@@ -9,23 +9,23 @@
 
   TLE.ZONES = {
     vault: {
-      name: 'The Waking Vault', music: 'vault', ambient: 'dust', dark: 0.34,
+      name: 'The Forgotten Sanctuary', music: 'vault', ambient: 'dust', dark: 0.34,
       pal: { skyTop: '#070c18', skyBot: '#1a2438', far: '#101a2d', mid: '#17243b', rock: '#3b4257', rockDk: '#20263a', rockLt: '#5d6684', edge: '#0b0f1b', top: '#6f8a84', topLt: '#a4c2b4', accent: '#f4c36a', glow: '#ffd98a', fog: '#0c1322', water: '#274a63', waterLt: '#6fc3d9', deco: 'lantern' },
     },
     grove: {
-      name: 'Glimmergrove', music: 'grove', ambient: 'spore', dark: 0.26,
+      name: 'The Whispering Forest', music: 'grove', ambient: 'spore', dark: 0.26,
       pal: { skyTop: '#04141a', skyBot: '#0c3038', far: '#082830', mid: '#0c3a3c', rock: '#1f4a4a', rockDk: '#0f2a2e', rockLt: '#3a7470', edge: '#06161a', top: '#4fd1a5', topLt: '#b6f7d9', accent: '#ffd36e', glow: '#7dffd0', fog: '#071e26', water: '#12414f', waterLt: '#7cf5e3', deco: 'mushroom' },
     },
     forge: {
-      name: 'The Cinderworks', music: 'forge', ambient: 'ember', dark: 0.32,
+      name: 'The Ashen Foundry', music: 'forge', ambient: 'ember', dark: 0.32,
       pal: { skyTop: '#120608', skyBot: '#3a1410', far: '#1e0c0c', mid: '#2a1210', rock: '#4a2a28', rockDk: '#2a1516', rockLt: '#7a4a3e', edge: '#120809', top: '#ff8a3c', topLt: '#ffd27a', accent: '#ffb347', glow: '#ff7a30', fog: '#200a0a', water: '#ff5a1f', waterLt: '#ffe07a', deco: 'gear' },
     },
     tarn: {
-      name: 'Mirror Tarn', music: 'tarn', ambient: 'bubble', dark: 0.3,
+      name: 'The Drowned Kingdom', music: 'tarn', ambient: 'bubble', dark: 0.3,
       pal: { skyTop: '#060a1e', skyBot: '#152050', far: '#0b1236', mid: '#111b4a', rock: '#2e3a72', rockDk: '#181f46', rockLt: '#5466b0', edge: '#080c20', top: '#7fe3ff', topLt: '#d6f6ff', accent: '#b58cff', glow: '#8fe6ff', fog: '#0a1230', water: '#1c3a8c', waterLt: '#9fe8ff', deco: 'crystal' },
     },
     belfry: {
-      name: 'The Silent Belfry', music: 'belfry', ambient: 'ash', dark: 0.4,
+      name: 'The Black Citadel', music: 'belfry', ambient: 'ash', dark: 0.4,
       pal: { skyTop: '#0a0618', skyBot: '#241640', far: '#150e2e', mid: '#1e1440', rock: '#3c3260', rockDk: '#1f1838', rockLt: '#6b5aa0', edge: '#0c0818', top: '#c9a24a', topLt: '#ffe6a3', accent: '#e7c15a', glow: '#b68cff', fog: '#120c28', water: '#3a2a7a', waterLt: '#c9b3ff', deco: 'bell' },
     },
   };
