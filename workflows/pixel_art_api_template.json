@@ -1,0 +1,48 @@
+{
+  "_comment": "API-format ComfyUI txt2img template for The Last Echo. REPLACE node 4 ckpt_name with an installed checkpoint (see tools/comfyui-client.ps1 -Action models). Output PNGs from this base workflow are OPAQUE; for transparent sprites use a LayerDiffuse/rembg workflow once installed nodes are confirmed.",
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": { "ckpt_name": "REPLACE_WITH_PIXEL_ART_CHECKPOINT.safetensors" }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "16-bit pixel art sprite, small chibi warrior with round white hood with two pointed tufts, dark navy face opening with pale grey-blue visor eyes, compact white poncho cloak outfit, small orange scarf, holding a short silver sword pointing forward, dark outlines, detailed pixel shading, dark fantasy, side view facing right, full body, plain solid magenta background, no text",
+      "clip": ["4", 1]
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "blurry, smooth vector, 3d render, photorealistic, deformed hands, extra limbs,_wrong proportions, background scenery, text, watermark, gradient background",
+      "clip": ["4", 1]
+    }
+  },
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 1234567,
+      "steps": 28,
+      "cfg": 7.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": { "width": 512, "height": 768, "batch_size": 1 }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["3", 0], "vae": ["4", 2] }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": { "filename_prefix": "tle_hero", "images": ["8", 0] }
+  }
+}

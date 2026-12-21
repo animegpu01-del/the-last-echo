@@ -1,0 +1,22 @@
+{
+  "_comment": "Template: copy per animation sheet into assets/characters/... as <anim>.json once real ComfyUI frames are generated, validated and integrated. Values below are targets, not measured results.",
+  "animation": "idle",
+  "character": "hero",
+  "source": "comfyui",
+  "workflow": "workflows/pixel_art_api_template.json",
+  "checkpoint": "REPLACE_WITH_INSTALLED_CHECKPOINT",
+  "frame_width": 64,
+  "frame_height": 80,
+  "frames": 4,
+  "frame_rate": 6,
+  "sequence": ["idle_00.png", "idle_01.png", "idle_02.png", "idle_03.png"],
+  "pivot": { "x": 0.5, "y": 1.0 },
+  "collision": { "w": 18, "h": 36 },
+  "transparent": true,
+  "validated": {
+    "dimensions_consistent": false,
+    "transparency_checked": false,
+    "matches_reference": false,
+    "checked_in_game": false
+  }
+}
